@@ -1,0 +1,73 @@
+﻿using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Runtime.CompilerServices;
+using System.Text;
+using System.Windows.Controls;
+using Kursach.Models;
+
+namespace Kursach.ViewModels
+{
+    public class MainVM : INotifyPropertyChanged
+    {
+        private UserControl selectedControl;
+        public UserControl SelectedControl 
+        { 
+            get
+            {
+                return selectedControl;
+            }
+            set
+            {
+                selectedControl = value;
+                OnPropertyChanged("SelectedControl");
+            }
+        }
+        public MainVM() 
+        {
+            SelectedControl = new CalendarControl();
+        }
+        private RelayCommand selectPeopleCommand;
+        public RelayCommand SelectPeopleCommand
+        {
+            get
+            {
+                return selectPeopleCommand ??
+                  (selectPeopleCommand = new RelayCommand(obj =>
+                  {
+                      SelectedControl = new PeopleControl();
+                  }));
+            }
+        }
+        private RelayCommand selectPresentsCommand;
+        public RelayCommand SelectPresentsCommand
+        {
+            get
+            {
+                return selectPresentsCommand ??
+                  (selectPresentsCommand = new RelayCommand(obj =>
+                  {
+                      SelectedControl = new PresentsControl();
+                  }));
+            }
+        }
+        private RelayCommand selectCalendarCommand;
+        public RelayCommand SelectCalendarCommand
+        {
+            get
+            {
+                return selectCalendarCommand ??
+                  (selectCalendarCommand = new RelayCommand(obj =>
+                  {
+                      SelectedControl = new CalendarControl();
+                  }));
+            }
+        }
+        public event PropertyChangedEventHandler PropertyChanged;
+        public void OnPropertyChanged([CallerMemberName] string prop = "")
+        {
+            if (PropertyChanged != null)
+                PropertyChanged(this, new PropertyChangedEventArgs(prop));
+        }
+    }
+}
