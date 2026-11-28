@@ -4,6 +4,7 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Text;
+using System.Windows;
 using Kursach.Data;
 using Kursach.Models;
 
@@ -26,13 +27,83 @@ namespace Kursach.ViewModels
         }
         public string Name { get; set; }
         public string Relation { get; set; }
+        private string mode;
         public DateTime? BirthDate { get; set; }
         public ObservableCollection<Person> People { get; set; }
+        private int selectedIndex = -1;
+        public int SelectedIndex { get
+            {
+                return selectedIndex;
+            }
+            set 
+            {
+                if (value >= 0)
+                {
+                    IsEditButtonActive = true;
+                    IsDeleteButtonActive = true;
+                    Name = TestData.People[value].Name;
+                    OnPropertyChanged("Name");
+                    Relation = TestData.People[value].Relation;
+                    OnPropertyChanged("Relation");
+                    BirthDate = TestData.People[value].BirthDate;
+                    OnPropertyChanged("BirthDate");
+                }
+                else
+                {
+                    IsEditButtonActive = false;
+                    IsDeleteButtonActive = false;
+                }
+                selectedIndex = value;
+                OnPropertyChanged("SelectedIndex");
+            }
+        }
+        private bool isAddButtonActive = true;
+        private bool isEditButtonActive = false;
+        private bool isDeleteButtonActive = false;
+        public bool IsAddButtonActive { get { return isAddButtonActive; } 
+            set { 
+                isAddButtonActive = value;
+                OnPropertyChanged("IsAddButtonActive");
+            } 
+        }
+        public bool IsEditButtonActive {
+            get { return isEditButtonActive; }
+            set
+            {
+                isEditButtonActive = value;
+                OnPropertyChanged("IsEditButtonActive");
+            }
+        }
+        public bool IsDeleteButtonActive
+        {
+            get { return isDeleteButtonActive; }
+            set
+            {
+                isDeleteButtonActive = value;
+                OnPropertyChanged("IsDeleteButtonActive");
+            }
+        }
         public PeopleVM() 
         {
             People = TestData.People;
         }
-
+        private RelayCommand activateAddCommand;
+        public RelayCommand ActivateAddCommand
+        {
+            get
+            {
+                return activateAddCommand ??
+                  (activateAddCommand = new RelayCommand(obj =>
+                  {
+                      IsEditPanelActive = true;
+                      SelectedIndex = -1;
+                      mode = "Добавить";
+                      Name = "";
+                      Relation = "";
+                      BirthDate = null;
+                  }));
+            }
+        }
         private RelayCommand activateEditCommand;
         public RelayCommand ActivateEditCommand
         {
@@ -42,6 +113,9 @@ namespace Kursach.ViewModels
                   (activateEditCommand = new RelayCommand(obj =>
                   {
                       IsEditPanelActive = true;
+                      mode = "Изменить";
+                      IsDeleteButtonActive = false;
+                      IsAddButtonActive = false;
                   }));
             }
         }
@@ -56,8 +130,40 @@ namespace Kursach.ViewModels
                       if (!string.IsNullOrWhiteSpace(Name) && !string.IsNullOrWhiteSpace(Relation)
                       && BirthDate.HasValue)
                       {
-                          TestData.People.Add(new Person(4, Name, Relation, (DateTime)BirthDate));
-                          IsEditPanelActive = false;
+                          if (mode.Equals("Добавить"))
+                          {
+                              TestData.People.Add(new Person(4, Name, Relation, (DateTime)BirthDate));
+                              IsEditPanelActive = false;
+                          }
+                          else if (mode.Equals("Изменить")) 
+                          {
+                              TestData.People[SelectedIndex] = new Person(SelectedIndex, Name, Relation, (DateTime)BirthDate); //Реализвать нормальную индексацию
+                              IsEditPanelActive = false;
+                              IsAddButtonActive = true;
+                              IsEditButtonActive = false;
+                              IsDeleteButtonActive= false;
+                          }
+                      }
+                  }));
+            }
+        }
+        private RelayCommand deletePersonCommand;
+        public RelayCommand DeletePersonCommand
+        {
+            get
+            {
+                return deletePersonCommand ??
+                  (deletePersonCommand = new RelayCommand(obj =>
+                  {
+                      if (!TestData.HolidayPresents.Any(hp => hp.Person.Equals(People[SelectedIndex])))
+                      {
+                          TestData.People.Remove(People[SelectedIndex]);
+                          SelectedIndex = -1;
+                      }
+                      else
+                      {
+                          MessageBox.Show("Нельзя удалять"); //сделать нормальное удаление
+                          SelectedIndex = -1;
                       }
                   }));
             }

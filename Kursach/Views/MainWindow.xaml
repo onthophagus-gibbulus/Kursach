@@ -10,6 +10,7 @@
         <WrapPanel DockPanel.Dock="Top">
             <Button Content="Календарь" Width="75" Command="{Binding SelectCalendarCommand}"/>
             <Button Content="Люди" Width="75" Command="{Binding SelectPeopleCommand}"/>
+            <Button Content="Праздники" Width="75" Command="{Binding SelectHolidayCommand}"/>
             <Button Content="Подарки" Width="75" Command="{Binding SelectPresentsCommand}"/>
         </WrapPanel>
         <UserControl Content="{Binding SelectedControl}"/>

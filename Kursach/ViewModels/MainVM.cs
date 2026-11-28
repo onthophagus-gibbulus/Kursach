@@ -5,6 +5,7 @@ using System.Runtime.CompilerServices;
 using System.Text;
 using System.Windows.Controls;
 using Kursach.Models;
+using Kursach.Views.Controls;
 
 namespace Kursach.ViewModels
 {
@@ -36,6 +37,18 @@ namespace Kursach.ViewModels
                   (selectPeopleCommand = new RelayCommand(obj =>
                   {
                       SelectedControl = new PeopleControl();
+                  }));
+            }
+        }
+        private RelayCommand selectHolidayCommand;
+        public RelayCommand SelectHolidayCommand
+        {
+            get
+            {
+                return selectHolidayCommand ??
+                  (selectHolidayCommand = new RelayCommand(obj =>
+                  {
+                      SelectedControl = new HolidayControl();
                   }));
             }
         }

@@ -7,11 +7,6 @@
              mc:Ignorable="d" 
              d:DesignHeight="450" d:DesignWidth="800" Background="White">
     <DockPanel>
-        <WrapPanel DockPanel.Dock="Bottom">
-            <Button Content="Добавить" Command="{Binding ActivateEditCommand}"/>
-            <Button Content="Изменить"/>
-            <Button Content="Удалить"/>
-        </WrapPanel>
         <StackPanel DockPanel.Dock="Right" Width="250" IsEnabled="{Binding IsEditPanelActive}">
             <Grid>
                 <Grid.RowDefinitions>
@@ -32,6 +27,11 @@
             </Grid>
             <Button Content="Сохранить" Command="{Binding SaveEditedPersonCommand}"/>
         </StackPanel>
-        <ListBox ItemsSource="{Binding People}"/>
+        <WrapPanel DockPanel.Dock="Bottom">
+            <Button Content="Добавить" IsEnabled="{Binding IsAddButtonActive}" Command="{Binding ActivateAddCommand}"/>
+            <Button Content="Изменить" IsEnabled="{Binding IsEditButtonActive}" Command="{Binding ActivateEditCommand}"/>
+            <Button Content="Удалить" IsEnabled="{Binding IsDeleteButtonActive}" Command="{Binding DeletePersonCommand}"/>
+        </WrapPanel>
+        <ListBox ItemsSource="{Binding People}" SelectedIndex="{Binding SelectedIndex}"/>
     </DockPanel>
 </UserControl>

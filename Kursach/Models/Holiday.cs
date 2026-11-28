@@ -17,5 +17,9 @@ namespace Kursach.Models
         public string Name { get; set; }
         public DateTime Date { get; set; }
         public HolidayCategory Category { get; set; }
+        public override string ToString()
+        {
+            return $"{Id}) Название: {Name}, Дата проведения: {Date}, Категория: {Category}";
+        }
     }
 }
