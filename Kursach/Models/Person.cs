@@ -19,7 +19,7 @@ namespace Kursach.Models
         public DateTime? BirthDate { get; set; }
         public override string ToString()
         {
-            return $"Имя: {Name}; Отношение: {Relation}; Дата рождения: {BirthDate}";
+            return $"{Id}) Имя: {Name}; Отношение: {Relation}; Дата рождения: {BirthDate}";
         }
     }
 }

@@ -7,7 +7,7 @@
              mc:Ignorable="d" 
              d:DesignHeight="450" d:DesignWidth="800" Background="White">
     <DockPanel>
-        <StackPanel DockPanel.Dock="Right" Width="250">
+        <StackPanel DockPanel.Dock="Right" Width="250" IsEnabled="{Binding IsEditPanelActive}">
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition/>
@@ -18,20 +18,21 @@
                     <ColumnDefinition/>
                     <ColumnDefinition/>
                 </Grid.ColumnDefinitions>
-                <TextBox Grid.Row="0"/>
-                <TextBox Grid.Row="1"/>
-                <TextBox Grid.Row="2"/>
+                <TextBox Grid.Row="0" Text="{Binding Name}"/>
+                <TextBox Grid.Row="1" Text="{Binding Description}"/>
+                <TextBox Grid.Row="2" Text="{Binding Price}"/>
                 <TextBlock Text="Название" Grid.Row="0" Grid.Column="1"/>
                 <TextBlock Text="Описание" Grid.Row="1" Grid.Column="1"/>
                 <TextBlock Text="Цена" Grid.Row="2" Grid.Column="1"/>
             </Grid>
-            <Button Content="Сохранить"/>
+            <Button Content="Сохранить" Command="{Binding SaveEditedPresentCommand}"/>
+            <Button Content="Отмена" Command="{Binding CancelEditCommand}"/>
         </StackPanel>
         <WrapPanel DockPanel.Dock="Bottom">
-            <Button Content="Добавить"/>
-            <Button Content="Изменить"/>
-            <Button Content="Удалить"/>
+            <Button Content="Добавить" IsEnabled="{Binding IsAddButtonActive}" Command="{Binding ActivateAddCommand}"/>
+            <Button Content="Изменить" IsEnabled="{Binding IsEditButtonActive}" Command="{Binding ActivateEditCommand}"/>
+            <Button Content="Удалить" IsEnabled="{Binding IsDeleteButtonActive}" Command="{Binding DeletePresentCommand}"/>
         </WrapPanel>
-        <ListBox ItemsSource="{Binding Presents}"/>
+        <ListBox ItemsSource="{Binding Presents}" IsEnabled="{Binding IsListActive}" SelectedIndex="{Binding SelectedIndex}"/>
     </DockPanel>
 </UserControl>

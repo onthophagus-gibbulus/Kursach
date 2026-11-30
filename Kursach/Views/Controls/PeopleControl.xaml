@@ -26,12 +26,13 @@
                 <TextBlock Text="Дата рождения" Grid.Row="2" Grid.Column="1"/>
             </Grid>
             <Button Content="Сохранить" Command="{Binding SaveEditedPersonCommand}"/>
+            <Button Content="Отмена" Command="{Binding CancelEditCommand}"/>
         </StackPanel>
         <WrapPanel DockPanel.Dock="Bottom">
             <Button Content="Добавить" IsEnabled="{Binding IsAddButtonActive}" Command="{Binding ActivateAddCommand}"/>
             <Button Content="Изменить" IsEnabled="{Binding IsEditButtonActive}" Command="{Binding ActivateEditCommand}"/>
             <Button Content="Удалить" IsEnabled="{Binding IsDeleteButtonActive}" Command="{Binding DeletePersonCommand}"/>
         </WrapPanel>
-        <ListBox ItemsSource="{Binding People}" SelectedIndex="{Binding SelectedIndex}"/>
+        <ListBox ItemsSource="{Binding People}" SelectedIndex="{Binding SelectedIndex}" IsEnabled="{Binding IsListActive}"/>
     </DockPanel>
 </UserControl>

@@ -12,19 +12,6 @@ namespace Kursach.ViewModels
 {
     internal class PeopleVM : INotifyPropertyChanged
     {
-        private bool isEditPanelActive = false;
-        public bool IsEditPanelActive
-        {
-            get
-            {
-                return isEditPanelActive;
-            }
-            set
-            {
-                isEditPanelActive = value;
-                OnPropertyChanged("IsEditPanelActive");
-            }
-        }
         public string Name { get; set; }
         public string Relation { get; set; }
         private string mode;
@@ -60,6 +47,8 @@ namespace Kursach.ViewModels
         private bool isAddButtonActive = true;
         private bool isEditButtonActive = false;
         private bool isDeleteButtonActive = false;
+        private bool isEditPanelActive = false;
+        private bool isListActive = true;
         public bool IsAddButtonActive { get { return isAddButtonActive; } 
             set { 
                 isAddButtonActive = value;
@@ -83,6 +72,30 @@ namespace Kursach.ViewModels
                 OnPropertyChanged("IsDeleteButtonActive");
             }
         }
+        public bool IsEditPanelActive
+        {
+            get
+            {
+                return isEditPanelActive;
+            }
+            set
+            {
+                isEditPanelActive = value;
+                OnPropertyChanged("IsEditPanelActive");
+            }
+        }
+        public bool IsListActive
+        {
+            get
+            {
+                return isListActive;
+            }
+            set
+            {
+                isListActive = value;
+                OnPropertyChanged("IsListActive");
+            }
+        }
         public PeopleVM() 
         {
             People = TestData.People;
@@ -96,11 +109,16 @@ namespace Kursach.ViewModels
                   (activateAddCommand = new RelayCommand(obj =>
                   {
                       IsEditPanelActive = true;
+                      IsListActive = false;
+                      IsAddButtonActive = false;
                       SelectedIndex = -1;
                       mode = "Добавить";
                       Name = "";
                       Relation = "";
-                      BirthDate = null;
+                      BirthDate = null; //Сделать, чтоб по дефолту ставилась текущая дата в DatePicker
+                      OnPropertyChanged("Name");
+                      OnPropertyChanged("Relation");
+                      OnPropertyChanged("BirthDate");
                   }));
             }
         }
@@ -116,6 +134,8 @@ namespace Kursach.ViewModels
                       mode = "Изменить";
                       IsDeleteButtonActive = false;
                       IsAddButtonActive = false;
+                      IsEditButtonActive = false;
+                      IsListActive = false;
                   }));
             }
         }
@@ -132,16 +152,28 @@ namespace Kursach.ViewModels
                       {
                           if (mode.Equals("Добавить"))
                           {
-                              TestData.People.Add(new Person(4, Name, Relation, (DateTime)BirthDate));
+                              int Id = People.Max(p => p.Id) + 1;
+                              TestData.People.Add(new Person(Id, Name, Relation, (DateTime)BirthDate));
                               IsEditPanelActive = false;
+                              IsAddButtonActive = true;
+                              IsListActive = true;
                           }
                           else if (mode.Equals("Изменить")) 
                           {
-                              TestData.People[SelectedIndex] = new Person(SelectedIndex, Name, Relation, (DateTime)BirthDate); //Реализвать нормальную индексацию
+                              Person person = new Person(SelectedIndex + 1, Name, Relation, (DateTime)BirthDate);
+                              foreach (HolidayPresent present in TestData.HolidayPresents)
+                              {
+                                  if (present.Person.Equals(TestData.People[SelectedIndex]))
+                                  {
+                                      present.Person = person;
+                                  }
+                              }
+                              TestData.People[SelectedIndex] = person; //Реализвать нормальную индексацию
                               IsEditPanelActive = false;
                               IsAddButtonActive = true;
                               IsEditButtonActive = false;
-                              IsDeleteButtonActive= false;
+                              IsDeleteButtonActive = false;
+                              IsListActive = true;
                           }
                       }
                   }));
@@ -165,6 +197,22 @@ namespace Kursach.ViewModels
                           MessageBox.Show("Нельзя удалять"); //сделать нормальное удаление
                           SelectedIndex = -1;
                       }
+                  }));
+            }
+        }
+
+        private RelayCommand cancelEditCommand;
+        public RelayCommand CancelEditCommand
+        {
+            get
+            {
+                return cancelEditCommand ??
+                  (cancelEditCommand = new RelayCommand(obj =>
+                  {
+                      IsListActive = true;
+                      SelectedIndex = -1;
+                      IsAddButtonActive = true;
+                      IsEditPanelActive=false;
                   }));
             }
         }
