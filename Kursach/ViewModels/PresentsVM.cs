@@ -250,7 +250,10 @@ namespace Kursach.ViewModels
                       }
                       else
                       {
-                          MessageBox.Show("Нельзя удалять"); //сделать нормальное удаление
+                          for (int i = TestData.HolidayPresents.Count - 1; i >= 0; i--)
+                              if (TestData.HolidayPresents[i].Present.Equals(Presents[SelectedIndex]))
+                                  TestData.HolidayPresents.RemoveAt(i);
+                          TestData.Presents.Remove(Presents[SelectedIndex]);
                           SelectedIndex = -1;
                       }
                   }));

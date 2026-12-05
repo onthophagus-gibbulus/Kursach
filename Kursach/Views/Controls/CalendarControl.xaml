@@ -8,22 +8,29 @@
              d:DesignHeight="450" d:DesignWidth="800" Background="White">
     <DockPanel>
         <StackPanel DockPanel.Dock="Right" Width="250">
-            <TextBlock Text="Праздников нет"/>
-            <ListBox>
+            <TextBlock Text="{Binding SelectedViewDate}"/>
+            <ListBox ItemsSource="{Binding HolidayPresentsView}">
                 <ListBox.ItemTemplate>
                     <DataTemplate>
                         <Border BorderThickness="3" BorderBrush="Black">
-                            <DockPanel>
-                                <TextBlock Text="Фото" DockPanel.Dock="Left"/>
-                                <TextBlock Text="Name" DockPanel.Dock="Top"/>
-                                <TextBlock Text="Цена: x" DockPanel.Dock="Bottom"/>
-                                <TextBlock Text="Кому: x"/>
+                            <DockPanel Width="225">
+                                <TextBlock Text="{Binding Holiday.Date}" DockPanel.Dock="Top"/>
+                                <TextBlock Text="{Binding Present.Price}" DockPanel.Dock="Bottom"/>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Present.Name}"/>
+                                    <TextBlock Text="{Binding Person.Name}"/>
+                                </StackPanel>
                             </DockPanel>
                         </Border>
                     </DataTemplate>
                 </ListBox.ItemTemplate>
             </ListBox>
+            <Button Content="Добавить позицию" Width="150" Command="{Binding CreateEditWindow}"/>
+            <Button Content="Изменить позицию" Width="150"/>
+            <Button Content="Удалить позицию" Width="150"/>
         </StackPanel>
-        <Calendar/>
+        <Viewbox>
+            <Calendar SelectedDate="{Binding SelectedCalendarDate}"/>
+        </Viewbox>
     </DockPanel>
 </UserControl>

@@ -1,12 +1,13 @@
-﻿using System;
+﻿using Kursach.Data;
+using Kursach.Models;
+using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Text;
 using System.Windows;
-using Kursach.Data;
-using Kursach.Models;
+using static System.Net.Mime.MediaTypeNames;
 
 namespace Kursach.ViewModels
 {
@@ -194,7 +195,10 @@ namespace Kursach.ViewModels
                       }
                       else
                       {
-                          MessageBox.Show("Нельзя удалять"); //сделать нормальное удаление
+                          for (int i = TestData.HolidayPresents.Count - 1; i >= 0; i--)
+                              if (TestData.HolidayPresents[i].Person.Equals(People[SelectedIndex]))
+                                  TestData.HolidayPresents.RemoveAt(i);
+                          TestData.People.Remove(People[SelectedIndex]);
                           SelectedIndex = -1;
                       }
                   }));
