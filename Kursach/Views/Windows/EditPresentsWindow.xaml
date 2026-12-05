@@ -7,7 +7,7 @@
         mc:Ignorable="d"
         Title="EditPresentsWindow" Height="150" Width="350">
     <DockPanel>
-        <Button Content="Отмена" DockPanel.Dock="Top" Width="150" />
+        <Button Content="Отмена" DockPanel.Dock="Top" Width="150" Command="{Binding CancelEditCommand}"/>
         <StackPanel Width="350">
             <Grid>
                 <Grid.RowDefinitions>
@@ -19,21 +19,21 @@
                     <ColumnDefinition/>
                     <ColumnDefinition/>
                 </Grid.ColumnDefinitions>
-                <ComboBox Grid.Row="0" Grid.Column="1" ItemsSource="{Binding Holidays}">
+                <ComboBox Grid.Row="0" Grid.Column="1" ItemsSource="{Binding Holidays}" SelectedItem="{Binding SelectedHoliday}">
                     <ComboBox.ItemTemplate>
                         <DataTemplate>
                             <TextBlock Text="{Binding Name}"/>
                         </DataTemplate>
                     </ComboBox.ItemTemplate>
                 </ComboBox>
-                <ComboBox Grid.Row="1" Grid.Column="1" ItemsSource="{Binding People}">
+                <ComboBox Grid.Row="1" Grid.Column="1" ItemsSource="{Binding People}" SelectedItem="{Binding SelectedPerson}">
                     <ComboBox.ItemTemplate>
                         <DataTemplate>
                             <TextBlock Text="{Binding Name}"/>
                         </DataTemplate>
                     </ComboBox.ItemTemplate>
                 </ComboBox>
-                <ComboBox Grid.Row="2" Grid.Column="1" ItemsSource="{Binding Presents}">
+                <ComboBox Grid.Row="2" Grid.Column="1" ItemsSource="{Binding Presents}" SelectedItem="{Binding SelectedPresent}">
                     <ComboBox.ItemTemplate>
                         <DataTemplate>
                             <TextBlock Text="{Binding Name}"/>
@@ -44,7 +44,7 @@
                 <TextBlock Text="Кому:" Grid.Row="1" TextAlignment="Right"/>
                 <TextBlock Text="Подарок:" Grid.Row="2" TextAlignment="Right"/>
             </Grid>
-            <Button Content="Сохранить" Width="150"/>
+            <Button Content="Сохранить" Width="150" Command="{Binding SaveEditCommand}"/>
         </StackPanel>
     </DockPanel>
 </Window>

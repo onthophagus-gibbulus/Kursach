@@ -83,7 +83,7 @@ namespace Kursach.ViewModels
                       EditPresentsWindow window = new EditPresentsWindow();
                       if (window.ShowDialog() == true)
                       {
-
+                          TestData.HolidayPresents.Add(window.TempPresent);
                       }    
                   }));
             }
