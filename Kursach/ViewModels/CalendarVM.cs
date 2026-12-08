@@ -54,6 +54,55 @@ namespace Kursach.ViewModels
                 OnPropertyChanged("SelectedViewDate");
             }
         }
+        private bool isEditButtonActive = false;
+        private bool isDeleteButtonActive = false;
+        public bool IsEditButtonActive
+        {
+            get
+            {
+                return isEditButtonActive;
+            }
+            set
+            {
+                isEditButtonActive = value;
+                OnPropertyChanged("IsEditButtonActive");
+            }
+        }
+        public bool IsDeleteButtonActive
+        {
+            get
+            {
+                return isDeleteButtonActive;
+            }
+            set
+            {
+                isDeleteButtonActive = value;
+                OnPropertyChanged("IsDeleteButtonActive");
+            }
+        }
+        private int selectedListIndex;
+        public int SelectedListIndex
+        {
+            get
+            {
+                return selectedListIndex;
+            }
+            set
+            {
+                selectedListIndex = value;
+                if (value >= 0)
+                {
+                    IsEditButtonActive = true;
+                    IsDeleteButtonActive = true;
+                }
+                else
+                {
+                    IsEditButtonActive = false;
+                    IsDeleteButtonActive = false;
+                }
+                OnPropertyChanged("SelectedListItem");
+            }
+        }
         public ICollectionView HolidayPresentsView { get; set; }
         public ObservableCollection<HolidayPresent> HolidayPresents { get; set; }
         public CalendarVM()
@@ -72,6 +121,25 @@ namespace Kursach.ViewModels
                 return present.Holiday.Date.Equals(SelectedCalendarDate);
             return true;
         }
+        private RelayCommand createAddWindow;
+        public RelayCommand CreateAddWindow
+        {
+            get
+            {
+                return createAddWindow ??
+                  (createAddWindow = new RelayCommand(obj =>
+                  {
+                      EditPresentsWindow window = new EditPresentsWindow(null);
+                      if (window.ShowDialog() == true)
+                      {
+                          HolidayPresent holidayPresent = window.TempPresent;
+                          holidayPresent.Id = HolidayPresents.Max(hp => hp.Id) + 1;
+                          TestData.HolidayPresents.Add(holidayPresent);
+                          SelectedListIndex = -1;
+                      }    
+                  }));
+            }
+        }
         private RelayCommand createEditWindow;
         public RelayCommand CreateEditWindow
         {
@@ -80,11 +148,40 @@ namespace Kursach.ViewModels
                 return createEditWindow ??
                   (createEditWindow = new RelayCommand(obj =>
                   {
-                      EditPresentsWindow window = new EditPresentsWindow();
-                      if (window.ShowDialog() == true)
+                      var selectedViewItem = HolidayPresentsView.Cast<HolidayPresent>().ElementAtOrDefault(SelectedListIndex);
+                      if (selectedViewItem != null)
                       {
-                          TestData.HolidayPresents.Add(window.TempPresent);
-                      }    
+                          EditPresentsWindow window = new EditPresentsWindow(selectedViewItem);
+                          if (window.ShowDialog() == true)
+                          {
+                              HolidayPresent holidayPresent = window.TempPresent;
+                              int viewItemIndexInCollection = TestData.HolidayPresents.IndexOf(selectedViewItem);
+                              TestData.HolidayPresents[viewItemIndexInCollection] = holidayPresent;
+                              HolidayPresentsView.Refresh();
+                              SelectedListIndex = -1;
+                          }
+                      }
+                  }));
+            }
+        }
+        private RelayCommand deleteHolidayPresent;
+        public RelayCommand DeleteHolidayPresent
+        {
+            get
+            {
+                return deleteHolidayPresent ??
+                  (deleteHolidayPresent = new RelayCommand(obj =>
+                  {
+                      var selectedViewItem = HolidayPresentsView.Cast<HolidayPresent>().ElementAtOrDefault(SelectedListIndex);
+                      if (selectedViewItem != null)
+                      {
+                          if(TestData.HolidayPresents.Any(hp => hp.Equals(selectedViewItem)))
+                          {
+                              TestData.HolidayPresents.Remove(selectedViewItem);
+                              HolidayPresentsView.Refresh();
+                              SelectedListIndex = -1;
+                          }
+                      }
                   }));
             }
         }

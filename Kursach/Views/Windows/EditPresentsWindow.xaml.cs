@@ -20,11 +20,13 @@ namespace Kursach.Views.Windows
     public partial class EditPresentsWindow : Window
     {
         public HolidayPresent TempPresent { get; set; }
-        public EditPresentsWindow()
+        public EditPresentsWindow(HolidayPresent? holidayPresent)
         {
-            EditWindowVM editWindowVM = new EditWindowVM();
+            if (holidayPresent != null)
+                TempPresent = holidayPresent;
+            EditWindowVM editWindowVM = new EditWindowVM(TempPresent);
             InitializeComponent();
-            editWindowVM.Dialog += Dialog;
+            editWindowVM.DialogHandler += Dialog;
             this.DataContext = editWindowVM;
         }
         public void Dialog(object sender, EventArgs e)

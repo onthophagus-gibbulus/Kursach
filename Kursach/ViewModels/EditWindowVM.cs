@@ -12,7 +12,7 @@ namespace Kursach.ViewModels
 {
     public class EditWindowVM : INotifyPropertyChanged
     {
-        public event EventHandler Dialog;
+        public event EventHandler DialogHandler;
         private Holiday selectedHoliday;
         private Person selectedPerson;
         private Present selectedPresent;
@@ -55,11 +55,18 @@ namespace Kursach.ViewModels
         public ObservableCollection<Holiday> Holidays { get; set; }
         public ObservableCollection<Person> People { get; set; }
         public ObservableCollection<Present> Presents { get; set; }
-        public EditWindowVM()
+        public EditWindowVM(HolidayPresent? holidayPresent)
         {
             Holidays = TestData.Holidays;
             People = TestData.People;
             Presents = TestData.Presents;
+            if (holidayPresent != null)
+            {
+                TempPresent = holidayPresent;
+                SelectedHoliday = TempPresent.Holiday;
+                SelectedPerson = TempPresent.Person;
+                SelectedPresent = TempPresent.Present;
+            }
         }
         private RelayCommand cancelEditCommand;
         public RelayCommand CancelEditCommand
@@ -69,7 +76,7 @@ namespace Kursach.ViewModels
                 return cancelEditCommand ??
                   (cancelEditCommand = new RelayCommand(obj =>
                   {
-                      Dialog.Invoke(null, EventArgs.Empty);
+                      DialogHandler.Invoke(null, EventArgs.Empty);
                   }));
             }
         }
@@ -83,8 +90,17 @@ namespace Kursach.ViewModels
                   {
                       if (SelectedHoliday != null && SelectedPerson != null && SelectedPresent != null)
                       {
-                          TempPresent = new HolidayPresent(0, SelectedHoliday, SelectedPerson, SelectedPresent);
-                          Dialog.Invoke(TempPresent, EventArgs.Empty);
+                          if (TempPresent != null)
+                          {
+                              TempPresent.Holiday = SelectedHoliday;
+                              TempPresent.Person = SelectedPerson;
+                              TempPresent.Present = SelectedPresent;
+                          }
+                          else
+                          {
+                              TempPresent = new HolidayPresent(0, SelectedHoliday, SelectedPerson, SelectedPresent);
+                          }
+                          DialogHandler.Invoke(TempPresent, EventArgs.Empty);
                       }
                   }));
             }

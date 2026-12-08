@@ -9,7 +9,7 @@
     <DockPanel>
         <StackPanel DockPanel.Dock="Right" Width="250">
             <TextBlock Text="{Binding SelectedViewDate}"/>
-            <ListBox ItemsSource="{Binding HolidayPresentsView}">
+            <ListBox ItemsSource="{Binding HolidayPresentsView}" SelectedIndex="{Binding SelectedListIndex}">
                 <ListBox.ItemTemplate>
                     <DataTemplate>
                         <Border BorderThickness="3" BorderBrush="Black">
@@ -25,9 +25,9 @@
                     </DataTemplate>
                 </ListBox.ItemTemplate>
             </ListBox>
-            <Button Content="Добавить позицию" Width="150" Command="{Binding CreateEditWindow}"/>
-            <Button Content="Изменить позицию" Width="150"/>
-            <Button Content="Удалить позицию" Width="150"/>
+            <Button Content="Добавить позицию" Width="150" Command="{Binding CreateAddWindow}"/>
+            <Button Content="Изменить позицию" Width="150" Command="{Binding CreateEditWindow}" IsEnabled="{Binding IsEditButtonActive}"/>
+            <Button Content="Удалить позицию" Width="150" Command="{Binding DeleteHolidayPresent}" IsEnabled="{Binding IsDeleteButtonActive}"/>
         </StackPanel>
         <Viewbox>
             <Calendar SelectedDate="{Binding SelectedCalendarDate}"/>
