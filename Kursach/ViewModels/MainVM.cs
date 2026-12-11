@@ -4,6 +4,7 @@ using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Text;
 using System.Windows.Controls;
+using Kursach.Data;
 using Kursach.Models;
 using Kursach.Views.Controls;
 
@@ -27,6 +28,9 @@ namespace Kursach.ViewModels
         public MainVM() 
         {
             SelectedControl = new CalendarControl();
+            using (ApplicationContext db = new ApplicationContext())
+            {
+            }
         }
         private RelayCommand selectPeopleCommand;
         public RelayCommand SelectPeopleCommand
