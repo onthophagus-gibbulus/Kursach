@@ -13,6 +13,7 @@ namespace Kursach.Models
             Relation = relation;
             BirthDate = birthDate;
         }
+        public Person() { }
         public int Id { get; set; }
         public string Name { get; set; }
         public string Relation { get; set;  }

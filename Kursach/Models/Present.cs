@@ -13,6 +13,7 @@ namespace Kursach.Models
             Description = description;
             Price = price;
         }
+        public Present() { }
         public int Id { get; set; }
         public string Name { get; set; }
         public string Description { get; set; }

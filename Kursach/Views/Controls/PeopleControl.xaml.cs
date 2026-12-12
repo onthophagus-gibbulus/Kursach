@@ -10,6 +10,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
+using Kursach.Data;
 using Kursach.ViewModels;
 
 namespace Kursach
@@ -19,9 +20,9 @@ namespace Kursach
     /// </summary>
     public partial class PeopleControl : UserControl
     {
-        public PeopleControl()
+        public PeopleControl(ApplicationContext db)
         {
-            PeopleVM peopleVM = new PeopleVM();
+            PeopleVM peopleVM = new PeopleVM(db);
             InitializeComponent();
             DataContext = peopleVM;
         }

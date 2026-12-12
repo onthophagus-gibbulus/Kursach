@@ -13,10 +13,11 @@ namespace Kursach.Models
             Date = date;
             Category = category;
         }
+        public Holiday() { }
         public int Id { get; set; }
         public string Name { get; set; }
         public DateTime Date { get; set; }
-        public HolidayCategory Category { get; set; }
+        public HolidayCategory? Category { get; set; }
         public override string ToString()
         {
             return $"{Id}) Название: {Name}, Дата проведения: {Date}, Категория: {Category}";

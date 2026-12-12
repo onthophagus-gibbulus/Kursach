@@ -1,5 +1,6 @@
 ﻿using Kursach.Data;
 using Kursach.Models;
+using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -97,9 +98,11 @@ namespace Kursach.ViewModels
                 OnPropertyChanged("IsListActive");
             }
         }
-        public PeopleVM() 
+        public PeopleVM(ApplicationContext db) 
         {
-            People = TestData.People;
+            db.Database.EnsureCreated();
+            db.People.Load();
+            People = db.People.Local.ToObservableCollection();
         }
         private RelayCommand activateAddCommand;
         public RelayCommand ActivateAddCommand

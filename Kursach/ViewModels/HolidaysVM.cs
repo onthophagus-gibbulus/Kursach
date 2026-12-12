@@ -9,6 +9,7 @@ using System.Windows.Media.Imaging;
 using System.Xml.Linq;
 using Kursach.Data;
 using Kursach.Models;
+using Microsoft.EntityFrameworkCore;
 
 namespace Kursach.ViewModels
 {
@@ -134,10 +135,13 @@ namespace Kursach.ViewModels
         }
         public ObservableCollection<Holiday> Holidays { get; set; }
         public List<HolidayCategory> Categories { get; set; }
-        public HolidaysVM() 
+        public HolidaysVM(ApplicationContext db) 
         {
-            Holidays = TestData.Holidays;
-            Categories = TestData.Categories;
+            db.Database.EnsureCreated();
+            db.Holidays.Load();
+            db.Categories.Load();
+            Holidays = db.Holidays.Local.ToObservableCollection();
+            Categories = db.Categories.Local.ToList();
         }
         private RelayCommand activateAddCommand;
         public RelayCommand ActivateAddCommand

@@ -12,6 +12,8 @@ namespace Kursach.Models
             Person = person;
             Present = present;
         }
+        public HolidayPresent() 
+        { }
         public int Id { get; set; }
         public Holiday Holiday { get; set; }
         public Person Person { get; set; }

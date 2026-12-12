@@ -11,8 +11,10 @@ namespace Kursach.Models
             Id = id;
             Name = name;
         }
+        public HolidayCategory() { }
         public int Id { get; set; }
         public string Name { get; set; }
+        public ICollection<Holiday> Holidays { get; set; } = new List<Holiday>();
         public override string ToString()
         {
             return Name;

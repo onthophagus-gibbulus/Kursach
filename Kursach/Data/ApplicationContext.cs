@@ -8,8 +8,11 @@ namespace Kursach.Data
 {
     public class ApplicationContext : DbContext
     {
-        //public DbSet<Person> People { get; set; } = null!;
+        public DbSet<Person> People { get; set; } = null!;
         public DbSet<Present> Presents { get; set; } = null!;
+        public DbSet<HolidayCategory> Categories { get; set; } = null!;
+        public DbSet<Holiday> Holidays { get; set; } = null!;
+        public DbSet<HolidayPresent> HolidayPresents { get; set; } = null!;
         public ApplicationContext()
         {
             Database.EnsureDeleted();
@@ -18,6 +21,9 @@ namespace Kursach.Data
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
             optionsBuilder.UseSqlite("Data Source=Kursach.db");
+        }
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
         }
     }
 }

@@ -1,4 +1,5 @@
-﻿using Kursach.ViewModels;
+﻿using Kursach.Data;
+using Kursach.ViewModels;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -19,9 +20,9 @@ namespace Kursach.Views.Controls
     /// </summary>
     public partial class HolidayControl : UserControl
     {
-        public HolidayControl()
+        public HolidayControl(ApplicationContext db)
         {
-            HolidaysVM holidaysVM = new HolidaysVM();
+            HolidaysVM holidaysVM = new HolidaysVM(db);
             InitializeComponent();
             this.DataContext = holidaysVM;
         }

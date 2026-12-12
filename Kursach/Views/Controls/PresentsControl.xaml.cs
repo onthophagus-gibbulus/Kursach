@@ -1,4 +1,5 @@
-﻿using Kursach.ViewModels;
+﻿using Kursach.Data;
+using Kursach.ViewModels;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -19,9 +20,9 @@ namespace Kursach
     /// </summary>
     public partial class PresentsControl : UserControl
     {
-        public PresentsControl()
+        public PresentsControl(ApplicationContext db)
         {
-            PresentsVM presentsVM = new PresentsVM();
+            PresentsVM presentsVM = new PresentsVM(db);
             InitializeComponent();
             this.DataContext = presentsVM;
         }

@@ -1,5 +1,6 @@
 ﻿using Kursach.Data;
 using Kursach.Models;
+using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -137,9 +138,11 @@ namespace Kursach.ViewModels
                 OnPropertyChanged("SelectedIndex");
             }
         }
-        public PresentsVM()
+        public PresentsVM(ApplicationContext db)
         {
-            Presents = TestData.Presents;
+            db.Database.EnsureCreated();
+            db.Presents.Load();
+            Presents = db.Presents.Local.ToObservableCollection();
         }
         private RelayCommand activateAddCommand;
         public RelayCommand ActivateAddCommand

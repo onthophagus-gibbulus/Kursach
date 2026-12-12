@@ -12,6 +12,7 @@ namespace Kursach.ViewModels
 {
     public class MainVM : INotifyPropertyChanged
     {
+        internal ApplicationContext db = new ApplicationContext();
         private UserControl selectedControl;
         public UserControl SelectedControl 
         { 
@@ -28,9 +29,12 @@ namespace Kursach.ViewModels
         public MainVM() 
         {
             SelectedControl = new CalendarControl();
-            using (ApplicationContext db = new ApplicationContext())
-            {
-            }
+            db.Database.EnsureCreated();
+            db.People.AddRange(TestData.People);
+            db.Categories.AddRange(TestData.Categories);
+            db.Presents.AddRange(TestData.Presents);
+            db.Holidays.AddRange(TestData.Holidays);
+            db.SaveChanges();
         }
         private RelayCommand selectPeopleCommand;
         public RelayCommand SelectPeopleCommand
@@ -40,7 +44,7 @@ namespace Kursach.ViewModels
                 return selectPeopleCommand ??
                   (selectPeopleCommand = new RelayCommand(obj =>
                   {
-                      SelectedControl = new PeopleControl();
+                      SelectedControl = new PeopleControl(db);
                   }));
             }
         }
@@ -52,7 +56,7 @@ namespace Kursach.ViewModels
                 return selectHolidayCommand ??
                   (selectHolidayCommand = new RelayCommand(obj =>
                   {
-                      SelectedControl = new HolidayControl();
+                      SelectedControl = new HolidayControl(db);
                   }));
             }
         }
@@ -64,7 +68,7 @@ namespace Kursach.ViewModels
                 return selectPresentsCommand ??
                   (selectPresentsCommand = new RelayCommand(obj =>
                   {
-                      SelectedControl = new PresentsControl();
+                      SelectedControl = new PresentsControl(db);
                   }));
             }
         }
