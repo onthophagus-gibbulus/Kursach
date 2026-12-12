@@ -28,12 +28,13 @@ namespace Kursach.ViewModels
         }
         public MainVM() 
         {
-            SelectedControl = new CalendarControl();
+            SelectedControl = new CalendarControl(db);
             db.Database.EnsureCreated();
             db.People.AddRange(TestData.People);
             db.Categories.AddRange(TestData.Categories);
             db.Presents.AddRange(TestData.Presents);
             db.Holidays.AddRange(TestData.Holidays);
+            db.HolidayPresents.AddRange(TestData.HolidayPresents);
             db.SaveChanges();
         }
         private RelayCommand selectPeopleCommand;
@@ -80,7 +81,7 @@ namespace Kursach.ViewModels
                 return selectCalendarCommand ??
                   (selectCalendarCommand = new RelayCommand(obj =>
                   {
-                      SelectedControl = new CalendarControl();
+                      SelectedControl = new CalendarControl(db);
                   }));
             }
         }

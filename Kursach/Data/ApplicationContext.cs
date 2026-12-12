@@ -24,6 +24,7 @@ namespace Kursach.Data
         }
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
+            modelBuilder.Entity<HolidayPresent>().HasOne(hp => hp.Present).WithMany(p => p.HolidayPresents).OnDelete(DeleteBehavior.Cascade);
         }
     }
 }

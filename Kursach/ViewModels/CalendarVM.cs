@@ -105,9 +105,10 @@ namespace Kursach.ViewModels
         }
         public ICollectionView HolidayPresentsView { get; set; }
         public ObservableCollection<HolidayPresent> HolidayPresents { get; set; }
-        public CalendarVM()
+        public CalendarVM(ApplicationContext db)
         {
-            HolidayPresents = TestData.HolidayPresents;
+            db.Database.EnsureCreated();
+            HolidayPresents = db.HolidayPresents.Local.ToObservableCollection();
             HolidayPresentsView = CollectionViewSource.GetDefaultView(HolidayPresents);
             HolidayPresentsView.Filter = FilterPredicate;
         }

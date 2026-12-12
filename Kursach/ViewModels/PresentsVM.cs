@@ -15,6 +15,7 @@ namespace Kursach.ViewModels
 {
     public class PresentsVM : INotifyPropertyChanged
     {
+        private ApplicationContext db;
         private string name;
         private string description;
         private double price;
@@ -125,9 +126,9 @@ namespace Kursach.ViewModels
                 {
                     IsEditButtonActive = true;
                     IsDeleteButtonActive = true;
-                    Name = TestData.Presents[value].Name;
-                    Description = TestData.Presents[value].Description;
-                    Price = TestData.Presents[value].Price;
+                    Name = Presents[value].Name;
+                    Description = Presents[value].Description;
+                    Price = Presents[value].Price;
                 }
                 else
                 {
@@ -143,6 +144,7 @@ namespace Kursach.ViewModels
             db.Database.EnsureCreated();
             db.Presents.Load();
             Presents = db.Presents.Local.ToObservableCollection();
+            this.db = db;
         }
         private RelayCommand activateAddCommand;
         public RelayCommand ActivateAddCommand
@@ -208,22 +210,19 @@ namespace Kursach.ViewModels
                           if (mode.Equals("Добавить"))
                           {
                               int Id = Presents.Max(p => p.Id) + 1;
-                              TestData.Presents.Add(new Present(Id, Name, Description, Price));
+                              db.Presents.Add(new Present(Id, Name, Description, Price));
                               IsEditPanelActive = false;
                               IsAddButtonActive = true;
                               IsListActive = true;
+                              db.SaveChanges();
                           }
                           else if (mode.Equals("Изменить"))
                           {
+                              // сделать каскадное изменение
                               Present present = new Present(SelectedIndex + 1, Name, Description, Price);
-                              foreach (HolidayPresent holidayPresent in TestData.HolidayPresents)
-                              {
-                                  if (holidayPresent.Present.Equals(TestData.Presents[SelectedIndex]))
-                                  {
-                                      holidayPresent.Present = present;
-                                  }
-                              }
-                              TestData.Presents[SelectedIndex] = present; //Реализвать нормальную индексацию
+
+                              Presents[SelectedIndex] = present;
+                              db.SaveChanges();
                               IsEditPanelActive = false;
                               IsAddButtonActive = true;
                               IsEditButtonActive = false;
@@ -246,19 +245,16 @@ namespace Kursach.ViewModels
                 return deletePresentCommand ??
                   (deletePresentCommand = new RelayCommand(obj =>
                   {
-                      if (!TestData.HolidayPresents.Any(hp => hp.Present.Equals(Presents[SelectedIndex])))
+                      // добавить оповещение пользователя об удалении
+                      foreach(var holidaypresent in db.HolidayPresents)
                       {
-                          TestData.Presents.Remove(Presents[SelectedIndex]);
-                          SelectedIndex = -1;
+                          if(holidaypresent.Present == Presents[SelectedIndex])
+                          {
+                              db.HolidayPresents.Remove(holidaypresent);
+                          }
                       }
-                      else
-                      {
-                          for (int i = TestData.HolidayPresents.Count - 1; i >= 0; i--)
-                              if (TestData.HolidayPresents[i].Present.Equals(Presents[SelectedIndex]))
-                                  TestData.HolidayPresents.RemoveAt(i);
-                          TestData.Presents.Remove(Presents[SelectedIndex]);
-                          SelectedIndex = -1;
-                      }
+                      db.Presents.Remove(Presents[SelectedIndex]);
+                      db.SaveChanges();
                   }));
             }
         }

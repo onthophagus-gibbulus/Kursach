@@ -18,6 +18,7 @@ namespace Kursach.Models
         public string Name { get; set; }
         public string Description { get; set; }
         public double Price { get; set; }
+        public ICollection<HolidayPresent> HolidayPresents { get; set; } = new List<HolidayPresent>();
         public override string ToString()
         {
             return $"{Id}) Название: {Name}, Описание: {Description}, Цена: {Price}";

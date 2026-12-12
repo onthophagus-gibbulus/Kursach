@@ -18,6 +18,7 @@ namespace Kursach.Models
         public string Name { get; set; }
         public string Relation { get; set;  }
         public DateTime? BirthDate { get; set; }
+        public ICollection<HolidayPresent> HolidayPresents { get; set; } = new List<HolidayPresent>();
         public override string ToString()
         {
             return $"{Id}) Имя: {Name}; Отношение: {Relation}; Дата рождения: {BirthDate}";

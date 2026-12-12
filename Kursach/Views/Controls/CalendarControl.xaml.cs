@@ -1,4 +1,5 @@
-﻿using Kursach.ViewModels;
+﻿using Kursach.Data;
+using Kursach.ViewModels;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -19,9 +20,9 @@ namespace Kursach
     /// </summary>
     public partial class CalendarControl : UserControl
     {
-        public CalendarControl()
+        public CalendarControl(ApplicationContext db)
         {
-            CalendarVM calendarVM = new CalendarVM();
+            CalendarVM calendarVM = new CalendarVM(db);
             InitializeComponent();
             this.DataContext = calendarVM;
         }
