@@ -218,10 +218,10 @@ namespace Kursach.ViewModels
                           }
                           else if (mode.Equals("Изменить"))
                           {
-                              // сделать каскадное изменение
-                              Present present = new Present(SelectedIndex + 1, Name, Description, Price);
+                              Presents[SelectedIndex].Name = Name;
+                              Presents[SelectedIndex].Price = Price;
+                              Presents[SelectedIndex].Description = Description;
 
-                              Presents[SelectedIndex] = present;
                               db.SaveChanges();
                               IsEditPanelActive = false;
                               IsAddButtonActive = true;

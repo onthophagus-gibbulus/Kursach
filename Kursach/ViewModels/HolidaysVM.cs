@@ -15,6 +15,7 @@ namespace Kursach.ViewModels
 {
     public class HolidaysVM : INotifyPropertyChanged
     {
+        private ApplicationContext db;
         private string name;
         private DateTime? selectedDate;
         private HolidayCategory? selectedCategory;
@@ -64,9 +65,9 @@ namespace Kursach.ViewModels
                 {
                     IsEditButtonActive = true;
                     IsDeleteButtonActive = true;
-                    Name = TestData.Holidays[value].Name;
-                    SelectedDate = TestData.Holidays[value].Date;
-                    SelectedCategory = TestData.Holidays[value].Category;
+                    Name = Holidays[value].Name;
+                    SelectedDate = Holidays[value].Date;
+                    SelectedCategory = Holidays[value].Category;
                 }
                 else
                 {
@@ -142,6 +143,7 @@ namespace Kursach.ViewModels
             db.Categories.Load();
             Holidays = db.Holidays.Local.ToObservableCollection();
             Categories = db.Categories.Local.ToList();
+            this.db = db;
         }
         private RelayCommand activateAddCommand;
         public RelayCommand ActivateAddCommand
@@ -202,19 +204,16 @@ namespace Kursach.ViewModels
                 return deleteHolidayCommand ??
                   (deleteHolidayCommand = new RelayCommand(obj =>
                   {
-                      if (!TestData.HolidayPresents.Any(hp => hp.Holiday.Equals(Holidays[SelectedListIndex])))
+                      // добавить оповещение пользователя об удалении
+                      foreach (var holidaypresent in db.HolidayPresents)
                       {
-                          TestData.Holidays.Remove(Holidays[SelectedListIndex]);
-                          SelectedListIndex = -1;
+                          if (holidaypresent.Holiday == Holidays[SelectedListIndex])
+                          {
+                              db.HolidayPresents.Remove(holidaypresent);
+                          }
                       }
-                      else
-                      {
-                          for (int i = TestData.HolidayPresents.Count-1; i >= 0; i--)
-                              if (TestData.HolidayPresents[i].Holiday.Equals(Holidays[SelectedListIndex]))
-                                  TestData.HolidayPresents.RemoveAt(i);
-                          TestData.Holidays.Remove(Holidays[SelectedListIndex]);
-                          SelectedListIndex = -1;
-                      }
+                      db.Holidays.Remove(Holidays[SelectedListIndex]);
+                      db.SaveChanges();
                   }));
             }
         }
@@ -231,22 +230,20 @@ namespace Kursach.ViewModels
                           if (mode.Equals("Добавить"))
                           {
                               int Id = Holidays.Max(p => p.Id) + 1;
-                              TestData.Holidays.Add(new Holiday(Id, Name, (DateTime)SelectedDate, SelectedCategory));
+                              db.Holidays.Add(new Holiday(Id, Name, (DateTime)SelectedDate, SelectedCategory));
+                              //TestData.Holidays.Add(new Holiday(Id, Name, (DateTime)SelectedDate, SelectedCategory));
                               IsEditPanelActive = false;
                               IsAddButtonActive = true;
                               IsListActive = true;
+                              db.SaveChanges();
                           }
                           else if (mode.Equals("Изменить"))
                           {
-                              Holiday holiday = new Holiday(SelectedListIndex + 1, Name, (DateTime)SelectedDate, SelectedCategory);
-                              foreach (HolidayPresent present in TestData.HolidayPresents)
-                              {
-                                  if (present.Holiday.Equals(TestData.Holidays[SelectedListIndex]))
-                                  {
-                                      present.Holiday = holiday;
-                                  }
-                              }
-                              TestData.Holidays[SelectedListIndex] = holiday;
+                              Holidays[SelectedListIndex].Name = Name;
+                              Holidays[SelectedListIndex].Date = (DateTime)SelectedDate;
+                              Holidays[SelectedListIndex].Category = SelectedCategory;
+
+                              db.SaveChanges();
                               IsEditPanelActive = false;
                               IsAddButtonActive = true;
                               IsEditButtonActive = false;

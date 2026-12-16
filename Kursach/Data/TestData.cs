@@ -20,15 +20,14 @@ namespace Kursach.Data
         };
         public static List<HolidayCategory> Categories { get; set; } = new List<HolidayCategory>()
         {
-            new HolidayCategory(1, "Государственный"),
-            new HolidayCategory(2, "Ежегодный"),
-            new HolidayCategory(3, "Одноразовый")
+            new HolidayCategory(1, "Ежегодный"),
+            new HolidayCategory(2, "Одноразовый")
         };
         public static ObservableCollection<Holiday> Holidays { get; set; } = new ObservableCollection<Holiday>()
         {
             new Holiday(1, "Новый Год", new DateTime(2026, 12, 31), Categories[0]),
-            new Holiday(2, "День рождения Константина", new DateTime(2026, 9, 12), Categories[1]),
-            new Holiday(3, "Дембель", new DateTime(2027, 6, 19), Categories[2])
+            new Holiday(2, "День рождения Константина", new DateTime(2026, 9, 12), Categories[0]),
+            new Holiday(3, "Дембель", new DateTime(2027, 6, 19), Categories[1])
         };
         public static ObservableCollection<HolidayPresent> HolidayPresents { get; set; } = new ObservableCollection<HolidayPresent>()
         {

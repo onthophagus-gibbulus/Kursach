@@ -12,9 +12,10 @@ using System.Xml.Linq;
 
 namespace Kursach.ViewModels
 {
-    // TODO исправить непонятное блокирование формы после фильтрации
+    // TODO исправить непонятное блокирование формы после использования календаря
     public class CalendarVM : INotifyPropertyChanged
     {
+        private ApplicationContext db;
         private DateTime? selectedCalendarDate;
         public DateTime? SelectedCalendarDate { get
             {
@@ -111,6 +112,7 @@ namespace Kursach.ViewModels
             HolidayPresents = db.HolidayPresents.Local.ToObservableCollection();
             HolidayPresentsView = CollectionViewSource.GetDefaultView(HolidayPresents);
             HolidayPresentsView.Filter = FilterPredicate;
+            this.db = db;
         }
         private bool FilterPredicate(object obj)
         {
@@ -130,12 +132,13 @@ namespace Kursach.ViewModels
                 return createAddWindow ??
                   (createAddWindow = new RelayCommand(obj =>
                   {
-                      EditPresentsWindow window = new EditPresentsWindow(null);
+                      EditPresentsWindow window = new EditPresentsWindow(null, db);
                       if (window.ShowDialog() == true)
                       {
                           HolidayPresent holidayPresent = window.TempPresent;
                           holidayPresent.Id = HolidayPresents.Max(hp => hp.Id) + 1;
-                          TestData.HolidayPresents.Add(holidayPresent);
+                          HolidayPresents.Add(holidayPresent);
+                          db.SaveChanges();
                           SelectedListIndex = -1;
                       }    
                   }));
@@ -152,12 +155,15 @@ namespace Kursach.ViewModels
                       var selectedViewItem = HolidayPresentsView.Cast<HolidayPresent>().ElementAtOrDefault(SelectedListIndex);
                       if (selectedViewItem != null)
                       {
-                          EditPresentsWindow window = new EditPresentsWindow(selectedViewItem);
+                          EditPresentsWindow window = new EditPresentsWindow(selectedViewItem, db);
                           if (window.ShowDialog() == true)
                           {
                               HolidayPresent holidayPresent = window.TempPresent;
-                              int viewItemIndexInCollection = TestData.HolidayPresents.IndexOf(selectedViewItem);
-                              TestData.HolidayPresents[viewItemIndexInCollection] = holidayPresent;
+                              int viewItemIndexInCollection = HolidayPresents.IndexOf(selectedViewItem);
+                              HolidayPresents[viewItemIndexInCollection].Holiday = holidayPresent.Holiday;
+                              HolidayPresents[viewItemIndexInCollection].Person = holidayPresent.Person;
+                              HolidayPresents[viewItemIndexInCollection].Present = holidayPresent.Present;
+                              db.SaveChanges();
                               HolidayPresentsView.Refresh();
                               SelectedListIndex = -1;
                           }
@@ -176,12 +182,13 @@ namespace Kursach.ViewModels
                       var selectedViewItem = HolidayPresentsView.Cast<HolidayPresent>().ElementAtOrDefault(SelectedListIndex);
                       if (selectedViewItem != null)
                       {
-                          if(TestData.HolidayPresents.Any(hp => hp.Equals(selectedViewItem)))
-                          {
-                              TestData.HolidayPresents.Remove(selectedViewItem);
+                          //if(HolidayPresents.Any(hp => hp.Equals(selectedViewItem)))
+                          //{
+                              db.HolidayPresents.Remove(selectedViewItem);
+                              db.SaveChanges();
                               HolidayPresentsView.Refresh();
                               SelectedListIndex = -1;
-                          }
+                          //}
                       }
                   }));
             }

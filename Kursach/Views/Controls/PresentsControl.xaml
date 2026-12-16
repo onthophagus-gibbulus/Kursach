@@ -33,6 +33,19 @@
             <Button Content="Изменить" IsEnabled="{Binding IsEditButtonActive}" Command="{Binding ActivateEditCommand}"/>
             <Button Content="Удалить" IsEnabled="{Binding IsDeleteButtonActive}" Command="{Binding DeletePresentCommand}"/>
         </WrapPanel>
-        <ListBox ItemsSource="{Binding Presents}" IsEnabled="{Binding IsListActive}" SelectedIndex="{Binding SelectedIndex}"/>
+        <ListBox ItemsSource="{Binding Presents}" IsEnabled="{Binding IsListActive}" SelectedIndex="{Binding SelectedIndex}">
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <DockPanel>
+                        <TextBlock Text="{Binding Id}" DockPanel.Dock="Left"/>
+                        <TextBlock>
+                            <Run Text="{Binding Name}"/>
+                            <Run Text="{Binding Description}"/>
+                            <Run Text="{Binding Price}"/>
+                        </TextBlock>
+                    </DockPanel>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
     </DockPanel>
 </UserControl>

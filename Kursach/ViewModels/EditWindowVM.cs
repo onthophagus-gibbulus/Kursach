@@ -1,6 +1,7 @@
 ﻿using Kursach.Data;
 using Kursach.Models;
 using Kursach.Views.Windows;
+using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -55,12 +56,15 @@ namespace Kursach.ViewModels
         public ObservableCollection<Holiday> Holidays { get; set; }
         public ObservableCollection<Person> People { get; set; }
         public ObservableCollection<Present> Presents { get; set; }
-        public EditWindowVM(HolidayPresent? holidayPresent)
+        public EditWindowVM(HolidayPresent? holidayPresent, ApplicationContext db)
         {
-            Holidays = TestData.Holidays;
-            People = TestData.People;
-            Presents = TestData.Presents;
-            if (holidayPresent != null)
+            db.Holidays.Load();
+            db.People.Load();
+            db.Presents.Load();
+            Holidays = db.Holidays.Local.ToObservableCollection();
+            People = db.People.Local.ToObservableCollection();
+            Presents = db.Presents.Local.ToObservableCollection();
+            if (holidayPresent != null && holidayPresent is HolidayPresent)
             {
                 TempPresent = holidayPresent;
                 SelectedHoliday = TempPresent.Holiday;

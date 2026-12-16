@@ -14,6 +14,7 @@ namespace Kursach.ViewModels
 {
     internal class PeopleVM : INotifyPropertyChanged
     {
+        private ApplicationContext db;
         public string Name { get; set; }
         public string Relation { get; set; }
         private string mode;
@@ -30,11 +31,11 @@ namespace Kursach.ViewModels
                 {
                     IsEditButtonActive = true;
                     IsDeleteButtonActive = true;
-                    Name = TestData.People[value].Name;
+                    Name = People[value].Name;
                     OnPropertyChanged("Name");
-                    Relation = TestData.People[value].Relation;
+                    Relation = People[value].Relation;
                     OnPropertyChanged("Relation");
-                    BirthDate = TestData.People[value].BirthDate;
+                    BirthDate = People[value].BirthDate;
                     OnPropertyChanged("BirthDate");
                 }
                 else
@@ -103,6 +104,7 @@ namespace Kursach.ViewModels
             db.Database.EnsureCreated();
             db.People.Load();
             People = db.People.Local.ToObservableCollection();
+            this.db = db;
         }
         private RelayCommand activateAddCommand;
         public RelayCommand ActivateAddCommand
@@ -157,22 +159,20 @@ namespace Kursach.ViewModels
                           if (mode.Equals("Добавить"))
                           {
                               int Id = People.Max(p => p.Id) + 1;
-                              TestData.People.Add(new Person(Id, Name, Relation, (DateTime)BirthDate));
+                              db.People.Add(new Person(Id, Name, Relation, (DateTime)BirthDate));
+                              db.Holidays.Add(new Holiday(db.Holidays.Max(h => h.Id)+1, $"День рождения: {Name}", (DateTime)BirthDate, db.Categories.Find(1)));
                               IsEditPanelActive = false;
                               IsAddButtonActive = true;
                               IsListActive = true;
+                              db.SaveChanges();
                           }
                           else if (mode.Equals("Изменить")) 
                           {
-                              Person person = new Person(SelectedIndex + 1, Name, Relation, (DateTime)BirthDate);
-                              foreach (HolidayPresent present in TestData.HolidayPresents)
-                              {
-                                  if (present.Person.Equals(TestData.People[SelectedIndex]))
-                                  {
-                                      present.Person = person;
-                                  }
-                              }
-                              TestData.People[SelectedIndex] = person; //Реализвать нормальную индексацию
+                              People[SelectedIndex].Name = Name;
+                              People[SelectedIndex].Relation = Relation;
+                              People[SelectedIndex].BirthDate = BirthDate;
+                              db.SaveChanges();
+                              //TestData.People[SelectedIndex] = person; //Реализвать нормальную индексацию
                               IsEditPanelActive = false;
                               IsAddButtonActive = true;
                               IsEditButtonActive = false;
@@ -191,19 +191,16 @@ namespace Kursach.ViewModels
                 return deletePersonCommand ??
                   (deletePersonCommand = new RelayCommand(obj =>
                   {
-                      if (!TestData.HolidayPresents.Any(hp => hp.Person.Equals(People[SelectedIndex])))
+                      // добавить оповещение пользователя об удалении
+                      foreach (var holidaypresent in db.HolidayPresents)
                       {
-                          TestData.People.Remove(People[SelectedIndex]);
-                          SelectedIndex = -1;
+                          if (holidaypresent.Person == People[SelectedIndex])
+                          {
+                              db.HolidayPresents.Remove(holidaypresent);
+                          }
                       }
-                      else
-                      {
-                          for (int i = TestData.HolidayPresents.Count - 1; i >= 0; i--)
-                              if (TestData.HolidayPresents[i].Person.Equals(People[SelectedIndex]))
-                                  TestData.HolidayPresents.RemoveAt(i);
-                          TestData.People.Remove(People[SelectedIndex]);
-                          SelectedIndex = -1;
-                      }
+                      db.People.Remove(People[SelectedIndex]);
+                      db.SaveChanges();
                   }));
             }
         }

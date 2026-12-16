@@ -1,4 +1,5 @@
-﻿using Kursach.Models;
+﻿using Kursach.Data;
+using Kursach.Models;
 using Kursach.ViewModels;
 using System;
 using System.Collections.Generic;
@@ -20,11 +21,11 @@ namespace Kursach.Views.Windows
     public partial class EditPresentsWindow : Window
     {
         public HolidayPresent TempPresent { get; set; }
-        public EditPresentsWindow(HolidayPresent? holidayPresent)
+        public EditPresentsWindow(HolidayPresent? holidayPresent, ApplicationContext db)
         {
             if (holidayPresent != null)
                 TempPresent = holidayPresent;
-            EditWindowVM editWindowVM = new EditWindowVM(TempPresent);
+            EditWindowVM editWindowVM = new EditWindowVM(TempPresent, db);
             InitializeComponent();
             editWindowVM.DialogHandler += Dialog;
             this.DataContext = editWindowVM;
