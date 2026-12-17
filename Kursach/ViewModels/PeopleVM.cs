@@ -12,7 +12,7 @@ using static System.Net.Mime.MediaTypeNames;
 
 namespace Kursach.ViewModels
 {
-    internal class PeopleVM : INotifyPropertyChanged
+    public class PeopleVM : BaseVM, INotifyPropertyChanged
     {
         private ApplicationContext db;
         public string Name { get; set; }

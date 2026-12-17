@@ -15,16 +15,11 @@ using System.Windows.Shapes;
 
 namespace Kursach
 {
-    /// <summary>
-    /// Логика взаимодействия для CalendarControl.xaml
-    /// </summary>
     public partial class CalendarControl : UserControl
     {
-        public CalendarControl(ApplicationContext db)
+        public CalendarControl()
         {
-            CalendarVM calendarVM = new CalendarVM(db);
             InitializeComponent();
-            this.DataContext = calendarVM;
         }
     }
 }

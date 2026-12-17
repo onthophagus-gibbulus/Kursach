@@ -7,28 +7,30 @@ using System.Windows.Controls;
 using Kursach.Data;
 using Kursach.Models;
 using Kursach.Views.Controls;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Kursach.ViewModels
 {
     public class MainVM : INotifyPropertyChanged
     {
-        internal ApplicationContext db = new ApplicationContext();
-        private UserControl selectedControl;
-        public UserControl SelectedControl 
+        
+        internal ApplicationContext db = ApplicationContext.db;
+        private BaseVM selectedVM;
+        public BaseVM SelectedVM 
         { 
             get
             {
-                return selectedControl;
+                return selectedVM;
             }
             set
             {
-                selectedControl = value;
-                OnPropertyChanged("SelectedControl");
+                selectedVM = value;
+                OnPropertyChanged("SelectedVM");
             }
         }
         public MainVM() 
         {
-            SelectedControl = new CalendarControl(db);
+            SelectedVM = new CalendarVM(db);
             db.Database.EnsureCreated();
             db.People.AddRange(TestData.People);
             db.Categories.AddRange(TestData.Categories);
@@ -45,7 +47,7 @@ namespace Kursach.ViewModels
                 return selectPeopleCommand ??
                   (selectPeopleCommand = new RelayCommand(obj =>
                   {
-                      SelectedControl = new PeopleControl(db);
+                      SelectedVM = new PeopleVM(db);
                   }));
             }
         }
@@ -57,7 +59,7 @@ namespace Kursach.ViewModels
                 return selectHolidayCommand ??
                   (selectHolidayCommand = new RelayCommand(obj =>
                   {
-                      SelectedControl = new HolidayControl(db);
+                      SelectedVM = new HolidaysVM(db);
                   }));
             }
         }
@@ -69,7 +71,7 @@ namespace Kursach.ViewModels
                 return selectPresentsCommand ??
                   (selectPresentsCommand = new RelayCommand(obj =>
                   {
-                      SelectedControl = new PresentsControl(db);
+                      SelectedVM = new PresentsVM(db);
                   }));
             }
         }
@@ -81,7 +83,7 @@ namespace Kursach.ViewModels
                 return selectCalendarCommand ??
                   (selectCalendarCommand = new RelayCommand(obj =>
                   {
-                      SelectedControl = new CalendarControl(db);
+                      SelectedVM = new CalendarVM(db);
                   }));
             }
         }

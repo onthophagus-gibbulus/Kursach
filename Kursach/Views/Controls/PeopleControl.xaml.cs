@@ -15,16 +15,13 @@ using Kursach.ViewModels;
 
 namespace Kursach
 {
-    /// <summary>
-    /// Логика взаимодействия для PeopleControl.xaml
-    /// </summary>
     public partial class PeopleControl : UserControl
     {
-        public PeopleControl(ApplicationContext db)
+        public PeopleControl()
         {
-            PeopleVM peopleVM = new PeopleVM(db);
+            //PeopleVM peopleVM = new PeopleVM(ApplicationContext.db);
             InitializeComponent();
-            DataContext = peopleVM;
+            //DataContext = peopleVM;
         }
     }
 }

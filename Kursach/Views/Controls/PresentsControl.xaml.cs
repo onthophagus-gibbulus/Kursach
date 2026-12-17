@@ -20,11 +20,11 @@ namespace Kursach
     /// </summary>
     public partial class PresentsControl : UserControl
     {
-        public PresentsControl(ApplicationContext db)
+        public PresentsControl()
         {
-            PresentsVM presentsVM = new PresentsVM(db);
+            //PresentsVM presentsVM = new PresentsVM(ApplicationContext.db);
             InitializeComponent();
-            this.DataContext = presentsVM;
+            //this.DataContext = presentsVM;
         }
     }
 }

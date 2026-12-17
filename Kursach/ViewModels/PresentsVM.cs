@@ -13,7 +13,7 @@ using System.Xml.Linq;
 
 namespace Kursach.ViewModels
 {
-    public class PresentsVM : INotifyPropertyChanged
+    public class PresentsVM : BaseVM, INotifyPropertyChanged
     {
         private ApplicationContext db;
         private string name;

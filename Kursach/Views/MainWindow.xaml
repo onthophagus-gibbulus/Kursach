@@ -4,6 +4,8 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:Kursach"
+        xmlns:ctrls="clr-namespace:Kursach.Views.Controls"
+        xmlns:vms="clr-namespace:Kursach.ViewModels"
         mc:Ignorable="d"
         Title="Праздники и подарки" Height="450" Width="800">
     <DockPanel>
@@ -13,6 +15,21 @@
             <Button Content="Праздники" Width="75" Command="{Binding SelectHolidayCommand}"/>
             <Button Content="Подарки" Width="75" Command="{Binding SelectPresentsCommand}"/>
         </WrapPanel>
-        <UserControl Content="{Binding SelectedControl}"/>
+        <ContentControl Content="{Binding SelectedVM}">
+            <ContentControl.Resources>
+                <DataTemplate DataType="{x:Type vms:CalendarVM}">
+                    <local:CalendarControl/>
+                </DataTemplate>
+                <DataTemplate DataType="{x:Type vms:PeopleVM}">
+                    <local:PeopleControl/>
+                </DataTemplate>
+                <DataTemplate DataType="{x:Type vms:PresentsVM}">
+                    <local:PresentsControl/>
+                </DataTemplate>
+                <DataTemplate DataType="{x:Type vms:HolidaysVM}">
+                    <ctrls:HolidayControl/>
+                </DataTemplate>
+            </ContentControl.Resources>
+        </ContentControl>
     </DockPanel>
 </Window>

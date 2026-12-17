@@ -13,7 +13,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Kursach.ViewModels
 {
-    public class HolidaysVM : INotifyPropertyChanged
+    public class HolidaysVM : BaseVM, INotifyPropertyChanged
     {
         private ApplicationContext db;
         private string name;

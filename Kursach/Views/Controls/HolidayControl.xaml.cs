@@ -20,11 +20,11 @@ namespace Kursach.Views.Controls
     /// </summary>
     public partial class HolidayControl : UserControl
     {
-        public HolidayControl(ApplicationContext db)
+        public HolidayControl()
         {
-            HolidaysVM holidaysVM = new HolidaysVM(db);
+            //HolidaysVM holidaysVM = new HolidaysVM(ApplicationContext.db);
             InitializeComponent();
-            this.DataContext = holidaysVM;
+            //this.DataContext = holidaysVM;
         }
     }
 }

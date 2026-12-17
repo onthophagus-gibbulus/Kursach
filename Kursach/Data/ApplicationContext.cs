@@ -8,6 +8,7 @@ namespace Kursach.Data
 {
     public class ApplicationContext : DbContext
     {
+        public static ApplicationContext db { get; } = new ApplicationContext();
         public DbSet<Person> People { get; set; } = null!;
         public DbSet<Present> Presents { get; set; } = null!;
         public DbSet<HolidayCategory> Categories { get; set; } = null!;

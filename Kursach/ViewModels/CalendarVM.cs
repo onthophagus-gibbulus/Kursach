@@ -13,10 +13,11 @@ using System.Xml.Linq;
 namespace Kursach.ViewModels
 {
     // TODO исправить непонятное блокирование формы после использования календаря
-    public class CalendarVM : INotifyPropertyChanged
+    public class CalendarVM : BaseVM, INotifyPropertyChanged
     {
         private ApplicationContext db;
         private DateTime? selectedCalendarDate;
+
         public DateTime? SelectedCalendarDate { get
             {
                 return selectedCalendarDate;
