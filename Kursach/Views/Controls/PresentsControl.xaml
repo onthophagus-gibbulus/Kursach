@@ -7,33 +7,14 @@
              mc:Ignorable="d" 
              d:DesignHeight="450" d:DesignWidth="800" Background="White">
     <DockPanel>
-        <StackPanel DockPanel.Dock="Right" Width="250" IsEnabled="{Binding IsEditPanelActive}">
-            <Grid>
-                <Grid.RowDefinitions>
-                    <RowDefinition/>
-                    <RowDefinition/>
-                    <RowDefinition/>
-                </Grid.RowDefinitions>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition/>
-                    <ColumnDefinition/>
-                </Grid.ColumnDefinitions>
-                <TextBox Grid.Row="0" Text="{Binding Name}"/>
-                <TextBox Grid.Row="1" Text="{Binding Description}"/>
-                <TextBox Grid.Row="2" Text="{Binding Price}"/>
-                <TextBlock Text="Название" Grid.Row="0" Grid.Column="1"/>
-                <TextBlock Text="Описание" Grid.Row="1" Grid.Column="1"/>
-                <TextBlock Text="Цена" Grid.Row="2" Grid.Column="1"/>
-            </Grid>
-            <Button Content="Сохранить" Command="{Binding SaveEditedPresentCommand}"/>
-            <Button Content="Отмена" Command="{Binding CancelEditCommand}"/>
+        <StackPanel DockPanel.Dock="Left" Width="100">
+            <TextBox Text="{Binding FilterName}"/>
+            <StackPanel Orientation="Horizontal">
+                <TextBox Text="{Binding FilterMinPrice}"/>
+                <TextBox Text="{Binding FilterMaxPrice}"/>
+            </StackPanel>
         </StackPanel>
-        <WrapPanel DockPanel.Dock="Bottom">
-            <Button Content="Добавить" IsEnabled="{Binding IsAddButtonActive}" Command="{Binding ActivateAddCommand}"/>
-            <Button Content="Изменить" IsEnabled="{Binding IsEditButtonActive}" Command="{Binding ActivateEditCommand}"/>
-            <Button Content="Удалить" IsEnabled="{Binding IsDeleteButtonActive}" Command="{Binding DeletePresentCommand}"/>
-        </WrapPanel>
-        <ListBox ItemsSource="{Binding Presents}" IsEnabled="{Binding IsListActive}" SelectedIndex="{Binding SelectedIndex}">
+        <ListBox ItemsSource="{Binding Presents}" SelectedIndex="{Binding SelectedIndex}">
             <ListBox.ItemTemplate>
                 <DataTemplate>
                     <DockPanel>

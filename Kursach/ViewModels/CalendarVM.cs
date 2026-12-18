@@ -1,6 +1,6 @@
 ﻿using Kursach.Data;
 using Kursach.Models;
-using Kursach.Views.Windows;
+using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -15,7 +15,9 @@ namespace Kursach.ViewModels
     // TODO исправить непонятное блокирование формы после использования календаря
     public class CalendarVM : BaseVM, INotifyPropertyChanged
     {
-        private ApplicationContext db;
+        private ApplicationContext db = ApplicationContext.db;
+        public static CalendarVM VM { get; } = new CalendarVM();
+        public event EventHandler ItemSelectEvent;
         private DateTime? selectedCalendarDate;
 
         public DateTime? SelectedCalendarDate { get
@@ -28,7 +30,7 @@ namespace Kursach.ViewModels
                 HolidayPresentsView.Refresh();
                 OnPropertyChanged("SelectedCalendarDate");
                 bool flag = false;
-                foreach(Holiday holiday in TestData.Holidays)
+                foreach(Holiday holiday in db.Holidays)
                 {
                     if (holiday.Date == value)
                     {
@@ -56,33 +58,7 @@ namespace Kursach.ViewModels
                 OnPropertyChanged("SelectedViewDate");
             }
         }
-        private bool isEditButtonActive = false;
-        private bool isDeleteButtonActive = false;
-        public bool IsEditButtonActive
-        {
-            get
-            {
-                return isEditButtonActive;
-            }
-            set
-            {
-                isEditButtonActive = value;
-                OnPropertyChanged("IsEditButtonActive");
-            }
-        }
-        public bool IsDeleteButtonActive
-        {
-            get
-            {
-                return isDeleteButtonActive;
-            }
-            set
-            {
-                isDeleteButtonActive = value;
-                OnPropertyChanged("IsDeleteButtonActive");
-            }
-        }
-        private int selectedListIndex;
+        private int selectedListIndex = -1;
         public int SelectedListIndex
         {
             get
@@ -94,26 +70,20 @@ namespace Kursach.ViewModels
                 selectedListIndex = value;
                 if (value >= 0)
                 {
-                    IsEditButtonActive = true;
-                    IsDeleteButtonActive = true;
-                }
-                else
-                {
-                    IsEditButtonActive = false;
-                    IsDeleteButtonActive = false;
+                    ItemSelectEvent.Invoke(HolidayPresentsView.Cast<HolidayPresent>().ElementAt(value), EventArgs.Empty);
                 }
                 OnPropertyChanged("SelectedListItem");
             }
         }
         public ICollectionView HolidayPresentsView { get; set; }
         public ObservableCollection<HolidayPresent> HolidayPresents { get; set; }
-        public CalendarVM(ApplicationContext db)
+        public CalendarVM()
         {
             db.Database.EnsureCreated();
+            db.HolidayPresents.Load();
             HolidayPresents = db.HolidayPresents.Local.ToObservableCollection();
             HolidayPresentsView = CollectionViewSource.GetDefaultView(HolidayPresents);
             HolidayPresentsView.Filter = FilterPredicate;
-            this.db = db;
         }
         private bool FilterPredicate(object obj)
         {
@@ -121,78 +91,9 @@ namespace Kursach.ViewModels
                 return false;
             if (!SelectedCalendarDate.HasValue)
                 return true;
-            if (SelectedCalendarDate.HasValue && TestData.Holidays.Any(h=>h.Date == SelectedCalendarDate))
+            if (SelectedCalendarDate.HasValue && db.Holidays.Any(h=>h.Date == SelectedCalendarDate))
                 return present.Holiday.Date.Equals(SelectedCalendarDate);
             return true;
-        }
-        private RelayCommand createAddWindow;
-        public RelayCommand CreateAddWindow
-        {
-            get
-            {
-                return createAddWindow ??
-                  (createAddWindow = new RelayCommand(obj =>
-                  {
-                      EditPresentsWindow window = new EditPresentsWindow(null, db);
-                      if (window.ShowDialog() == true)
-                      {
-                          HolidayPresent holidayPresent = window.TempPresent;
-                          holidayPresent.Id = HolidayPresents.Max(hp => hp.Id) + 1;
-                          HolidayPresents.Add(holidayPresent);
-                          db.SaveChanges();
-                          SelectedListIndex = -1;
-                      }    
-                  }));
-            }
-        }
-        private RelayCommand createEditWindow;
-        public RelayCommand CreateEditWindow
-        {
-            get
-            {
-                return createEditWindow ??
-                  (createEditWindow = new RelayCommand(obj =>
-                  {
-                      var selectedViewItem = HolidayPresentsView.Cast<HolidayPresent>().ElementAtOrDefault(SelectedListIndex);
-                      if (selectedViewItem != null)
-                      {
-                          EditPresentsWindow window = new EditPresentsWindow(selectedViewItem, db);
-                          if (window.ShowDialog() == true)
-                          {
-                              HolidayPresent holidayPresent = window.TempPresent;
-                              int viewItemIndexInCollection = HolidayPresents.IndexOf(selectedViewItem);
-                              HolidayPresents[viewItemIndexInCollection].Holiday = holidayPresent.Holiday;
-                              HolidayPresents[viewItemIndexInCollection].Person = holidayPresent.Person;
-                              HolidayPresents[viewItemIndexInCollection].Present = holidayPresent.Present;
-                              db.SaveChanges();
-                              HolidayPresentsView.Refresh();
-                              SelectedListIndex = -1;
-                          }
-                      }
-                  }));
-            }
-        }
-        private RelayCommand deleteHolidayPresent;
-        public RelayCommand DeleteHolidayPresent
-        {
-            get
-            {
-                return deleteHolidayPresent ??
-                  (deleteHolidayPresent = new RelayCommand(obj =>
-                  {
-                      var selectedViewItem = HolidayPresentsView.Cast<HolidayPresent>().ElementAtOrDefault(SelectedListIndex);
-                      if (selectedViewItem != null)
-                      {
-                          //if(HolidayPresents.Any(hp => hp.Equals(selectedViewItem)))
-                          //{
-                              db.HolidayPresents.Remove(selectedViewItem);
-                              db.SaveChanges();
-                              HolidayPresentsView.Refresh();
-                              SelectedListIndex = -1;
-                          //}
-                      }
-                  }));
-            }
         }
         public event PropertyChangedEventHandler PropertyChanged;
         public void OnPropertyChanged([CallerMemberName] string prop = "")

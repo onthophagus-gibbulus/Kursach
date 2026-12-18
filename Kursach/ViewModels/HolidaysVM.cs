@@ -5,6 +5,7 @@ using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Text;
 using System.Windows;
+using System.Windows.Data;
 using System.Windows.Media.Imaging;
 using System.Xml.Linq;
 using Kursach.Data;
@@ -15,7 +16,9 @@ namespace Kursach.ViewModels
 {
     public class HolidaysVM : BaseVM, INotifyPropertyChanged
     {
-        private ApplicationContext db;
+        public static HolidaysVM VM { get; } = new HolidaysVM();
+        public event EventHandler ItemSelectEvent;
+        private ApplicationContext db = ApplicationContext.db;
         private string name;
         private DateTime? selectedDate;
         private HolidayCategory? selectedCategory;
@@ -53,206 +56,72 @@ namespace Kursach.ViewModels
                 OnPropertyChanged("SelectedCategory");
             }
         }
+        private DateTime? filterDate;
+        private HolidayCategory? filterCategory;
+        public DateTime? FilterDate
+        {
+            get { return filterDate; }
+            set
+            {
+                filterDate = value;
+                HolidaysView.Refresh();
+                OnPropertyChanged("FilterDate");
+            }
+        }
+        public HolidayCategory? FilterCategory
+        {
+            get
+            {
+                return filterCategory;
+            }
+            set
+            {
+                filterCategory = value;
+                HolidaysView.Refresh();
+                OnPropertyChanged("FilterCategory");
+            }
+        }
         private int selectedListIndex = -1;
         public int SelectedListIndex { 
             get 
             { 
                 return selectedListIndex;
             }
-            set 
+            set
             {
+                selectedListIndex = value;
                 if (value >= 0)
                 {
-                    IsEditButtonActive = true;
-                    IsDeleteButtonActive = true;
-                    Name = Holidays[value].Name;
-                    SelectedDate = Holidays[value].Date;
-                    SelectedCategory = Holidays[value].Category;
+                    ItemSelectEvent.Invoke(HolidaysView.Cast<Holiday>().ElementAt(value), EventArgs.Empty);
                 }
-                else
-                {
-                    IsEditButtonActive = false;
-                    IsDeleteButtonActive = false;
-                }
-                selectedListIndex = value;
                 OnPropertyChanged("SelectedListIndex");
             } 
         }
-        private bool isAddButtonActive = true;
-        private bool isEditButtonActive = false;
-        private bool isDeleteButtonActive = false;
-        private bool isEditPanelActive = false;
-        private bool isListActive = true;
-        public bool IsAddButtonActive
-        {
-            get { return isAddButtonActive; }
-            set
-            {
-                isAddButtonActive = value;
-                OnPropertyChanged("IsAddButtonActive");
-            }
-        }
-        public bool IsEditButtonActive
-        {
-            get { return isEditButtonActive; }
-            set
-            {
-                isEditButtonActive = value;
-                OnPropertyChanged("IsEditButtonActive");
-            }
-        }
-        public bool IsDeleteButtonActive
-        {
-            get { return isDeleteButtonActive; }
-            set
-            {
-                isDeleteButtonActive = value;
-                OnPropertyChanged("IsDeleteButtonActive");
-            }
-        }
-        public bool IsEditPanelActive
-        {
-            get
-            {
-                return isEditPanelActive;
-            }
-            set
-            {
-                isEditPanelActive = value;
-                OnPropertyChanged("IsEditPanelActive");
-            }
-        }
-        public bool IsListActive
-        {
-            get
-            {
-                return isListActive;
-            }
-            set
-            {
-                isListActive = value;
-                OnPropertyChanged("IsListActive");
-            }
-        }
         public ObservableCollection<Holiday> Holidays { get; set; }
+        public ICollectionView HolidaysView { get; set; }
         public List<HolidayCategory> Categories { get; set; }
-        public HolidaysVM(ApplicationContext db) 
+        public HolidaysVM() 
         {
             db.Database.EnsureCreated();
             db.Holidays.Load();
             db.Categories.Load();
             Holidays = db.Holidays.Local.ToObservableCollection();
+            HolidaysView = CollectionViewSource.GetDefaultView(Holidays);
+            HolidaysView.Filter = ApplyFilters;
             Categories = db.Categories.Local.ToList();
-            this.db = db;
         }
-        private RelayCommand activateAddCommand;
-        public RelayCommand ActivateAddCommand
+        private bool ApplyFilters(object obj)
         {
-            get
-            {
-                return activateAddCommand ??
-                  (activateAddCommand = new RelayCommand(obj =>
-                  {
-                      IsEditPanelActive = true;
-                      IsListActive = false;
-                      IsAddButtonActive = false;
-                      SelectedListIndex = -1;
-                      mode = "Добавить";
-                      Name = "";
-                      SelectedDate = null;
-                      SelectedCategory = null;
-                  }));
+            if (obj is not Holiday holiday) 
+            { 
+                return false;
             }
-        }
-        private RelayCommand activateEditCommand;
-        public RelayCommand ActivateEditCommand
-        {
-            get
-            {
-                return activateEditCommand ??
-                  (activateEditCommand = new RelayCommand(obj =>
-                  {
-                      IsEditPanelActive = true;
-                      mode = "Изменить";
-                      IsDeleteButtonActive = false;
-                      IsAddButtonActive = false;
-                      IsEditButtonActive = false;
-                      IsListActive = false;
-                  }));
-            }
-        }
-        private RelayCommand cancelEditCommand;
-        public RelayCommand CancelEditCommand
-        {
-            get
-            {
-                return cancelEditCommand ??
-                  (cancelEditCommand = new RelayCommand(obj =>
-                  {
-                      IsListActive = true;
-                      SelectedListIndex = -1;
-                      IsAddButtonActive = true;
-                      IsEditPanelActive = false;
-                  }));
-            }
-        }
-        private RelayCommand deleteHolidayCommand;
-        public RelayCommand DeleteHolidayCommand
-        {
-            get
-            {
-                return deleteHolidayCommand ??
-                  (deleteHolidayCommand = new RelayCommand(obj =>
-                  {
-                      // добавить оповещение пользователя об удалении
-                      foreach (var holidaypresent in db.HolidayPresents)
-                      {
-                          if (holidaypresent.Holiday == Holidays[SelectedListIndex])
-                          {
-                              db.HolidayPresents.Remove(holidaypresent);
-                          }
-                      }
-                      db.Holidays.Remove(Holidays[SelectedListIndex]);
-                      db.SaveChanges();
-                  }));
-            }
-        }
-        private RelayCommand saveEditedHolidayCommand;
-        public RelayCommand SaveEditedHolidayCommand
-        {
-            get
-            {
-                return saveEditedHolidayCommand ??
-                  (saveEditedHolidayCommand = new RelayCommand(obj =>
-                  {
-                      if (!string.IsNullOrWhiteSpace(Name) && SelectedDate.HasValue && SelectedCategory != null)
-                      {
-                          if (mode.Equals("Добавить"))
-                          {
-                              int Id = Holidays.Max(p => p.Id) + 1;
-                              db.Holidays.Add(new Holiday(Id, Name, (DateTime)SelectedDate, SelectedCategory));
-                              //TestData.Holidays.Add(new Holiday(Id, Name, (DateTime)SelectedDate, SelectedCategory));
-                              IsEditPanelActive = false;
-                              IsAddButtonActive = true;
-                              IsListActive = true;
-                              db.SaveChanges();
-                          }
-                          else if (mode.Equals("Изменить"))
-                          {
-                              Holidays[SelectedListIndex].Name = Name;
-                              Holidays[SelectedListIndex].Date = (DateTime)SelectedDate;
-                              Holidays[SelectedListIndex].Category = SelectedCategory;
-
-                              db.SaveChanges();
-                              IsEditPanelActive = false;
-                              IsAddButtonActive = true;
-                              IsEditButtonActive = false;
-                              IsDeleteButtonActive = false;
-                              IsListActive = true;
-                          }
-                      }
-                  }));
-            }
+            var predicates = new List<Func<Holiday, bool>>();
+            if (FilterCategory != null)
+                predicates.Add(x => x.Category == FilterCategory);
+            if (FilterDate.HasValue && Holidays.Any(h => h.Date.Equals(FilterDate)))
+                predicates.Add(x => x.Date.Equals(FilterDate));
+            return predicates.All(p => p(holiday));
         }
         public event PropertyChangedEventHandler PropertyChanged;
         public void OnPropertyChanged([CallerMemberName] string prop = "")

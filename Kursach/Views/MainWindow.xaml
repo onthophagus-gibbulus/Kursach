@@ -6,6 +6,8 @@
         xmlns:local="clr-namespace:Kursach"
         xmlns:ctrls="clr-namespace:Kursach.Views.Controls"
         xmlns:vms="clr-namespace:Kursach.ViewModels"
+        xmlns:editvms="clr-namespace:Kursach.ViewModels.Edits"
+        xmlns:editctrls="clr-namespace:Kursach.Views.Controls.EditControls"
         mc:Ignorable="d"
         Title="Праздники и подарки" Height="450" Width="800">
     <DockPanel>
@@ -14,6 +16,12 @@
             <Button Content="Люди" Width="75" Command="{Binding SelectPeopleCommand}"/>
             <Button Content="Праздники" Width="75" Command="{Binding SelectHolidayCommand}"/>
             <Button Content="Подарки" Width="75" Command="{Binding SelectPresentsCommand}"/>
+        </WrapPanel>
+        <WrapPanel DockPanel.Dock="Bottom">
+            <Button Content="Добавить" Command="{Binding AddObjectCommand}" IsEnabled="{Binding IsCreateButtonEnabled}"/>
+            <Button Content="Изменить" Command="{Binding EditObjectCommand}" IsEnabled="{Binding IsUpdateButtonEnabled}"/>
+            <Button Content="Удалить" Command="{Binding DeleteObjectCommand}" IsEnabled="{Binding IsDeleteButtonEnabled}"/>
+            <Button Content="Просмотр" Command="{Binding ViewListCommand}" IsEnabled="{Binding IsViewListButtonEnabled}"/>
         </WrapPanel>
         <ContentControl Content="{Binding SelectedVM}">
             <ContentControl.Resources>
@@ -28,6 +36,18 @@
                 </DataTemplate>
                 <DataTemplate DataType="{x:Type vms:HolidaysVM}">
                     <ctrls:HolidayControl/>
+                </DataTemplate>
+                <DataTemplate DataType="{x:Type editvms:PeopleEditVM}">
+                    <editctrls:PersonEditControl/>
+                </DataTemplate>
+                <DataTemplate DataType="{x:Type editvms:PresentsEditVM}">
+                    <editctrls:PresentEditControl/>
+                </DataTemplate>
+                <DataTemplate DataType="{x:Type editvms:HolidaysEditVM}">
+                    <editctrls:HolidayEditControl/>
+                </DataTemplate>
+                <DataTemplate DataType="{x:Type editvms:HolidayPresentsEditVM}">
+                    <editctrls:HolidayPresentEditControl/>
                 </DataTemplate>
             </ContentControl.Resources>
         </ContentControl>

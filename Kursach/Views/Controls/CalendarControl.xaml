@@ -7,7 +7,8 @@
              mc:Ignorable="d" 
              d:DesignHeight="450" d:DesignWidth="800" Background="White">
     <DockPanel>
-        <StackPanel DockPanel.Dock="Right" Width="250">
+        <DatePicker SelectedDate="{Binding SelectedCalendarDate}" DockPanel.Dock="Left"/>
+        <StackPanel>
             <TextBlock Text="{Binding SelectedViewDate}"/>
             <ListBox ItemsSource="{Binding HolidayPresentsView}" SelectedIndex="{Binding SelectedListIndex}">
                 <ListBox.ItemTemplate>
@@ -25,12 +26,10 @@
                     </DataTemplate>
                 </ListBox.ItemTemplate>
             </ListBox>
-            <Button Content="Добавить позицию" Width="150" Command="{Binding CreateAddWindow}"/>
-            <Button Content="Изменить позицию" Width="150" Command="{Binding CreateEditWindow}" IsEnabled="{Binding IsEditButtonActive}"/>
-            <Button Content="Удалить позицию" Width="150" Command="{Binding DeleteHolidayPresent}" IsEnabled="{Binding IsDeleteButtonActive}"/>
         </StackPanel>
-        <Viewbox>
+        <!--<Viewbox>
             <Calendar SelectedDate="{Binding SelectedCalendarDate}"/>
-        </Viewbox>
+        </Viewbox>-->
+        
     </DockPanel>
 </UserControl>

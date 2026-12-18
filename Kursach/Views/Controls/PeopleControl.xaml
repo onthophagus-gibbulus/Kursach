@@ -7,33 +7,12 @@
              mc:Ignorable="d" 
              d:DesignHeight="450" d:DesignWidth="800" Background="White">
     <DockPanel>
-        <StackPanel DockPanel.Dock="Right" Width="250" IsEnabled="{Binding IsEditPanelActive}">
-            <Grid>
-                <Grid.RowDefinitions>
-                    <RowDefinition/>
-                    <RowDefinition/>
-                    <RowDefinition/>
-                </Grid.RowDefinitions>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition/>
-                    <ColumnDefinition/>
-                </Grid.ColumnDefinitions>
-                <TextBox Text="{Binding Name}" Grid.Row="0"/>
-                <TextBox Text="{Binding Relation}" Grid.Row="1"/>
-                <DatePicker Grid.Row="2" SelectedDateFormat="Short" SelectedDate="{Binding BirthDate}"/>
-                <TextBlock Text="ФИО" Grid.Row="0" Grid.Column="1"/>
-                <TextBlock Text="Отношение" Grid.Row="1" Grid.Column="1"/>
-                <TextBlock Text="Дата рождения" Grid.Row="2" Grid.Column="1"/>
-            </Grid>
-            <Button Content="Сохранить" Command="{Binding SaveEditedPersonCommand}"/>
-            <Button Content="Отмена" Command="{Binding CancelEditCommand}"/>
+        <StackPanel DockPanel.Dock="Left">
+            <TextBox Text="{Binding FilterName}"/>
+            <TextBox Text="{Binding FilterRelation}"/>
+            <DatePicker SelectedDate="{Binding FilterDate}"/>
         </StackPanel>
-        <WrapPanel DockPanel.Dock="Bottom">
-            <Button Content="Добавить" IsEnabled="{Binding IsAddButtonActive}" Command="{Binding ActivateAddCommand}"/>
-            <Button Content="Изменить" IsEnabled="{Binding IsEditButtonActive}" Command="{Binding ActivateEditCommand}"/>
-            <Button Content="Удалить" IsEnabled="{Binding IsDeleteButtonActive}" Command="{Binding DeletePersonCommand}"/>
-        </WrapPanel>
-        <ListBox ItemsSource="{Binding People}" SelectedIndex="{Binding SelectedIndex}" IsEnabled="{Binding IsListActive}">
+        <ListBox ItemsSource="{Binding People}" SelectedIndex="{Binding SelectedIndex}">
             <ListBox.ItemTemplate>
                 <DataTemplate>
                     <DockPanel>

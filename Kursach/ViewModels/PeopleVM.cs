@@ -8,219 +8,95 @@ using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Text;
 using System.Windows;
+using System.Windows.Data;
 using static System.Net.Mime.MediaTypeNames;
 
 namespace Kursach.ViewModels
 {
     public class PeopleVM : BaseVM, INotifyPropertyChanged
     {
-        private ApplicationContext db;
-        public string Name { get; set; }
-        public string Relation { get; set; }
-        private string mode;
-        public DateTime? BirthDate { get; set; }
+        private ApplicationContext db = ApplicationContext.db;
+        public static PeopleVM VM { get; } = new PeopleVM();
+        public event EventHandler ItemSelectEvent;
         public ObservableCollection<Person> People { get; set; }
+        public ICollectionView PeopleView { get; set; }
+        private string filterName;
+        public string FilterName
+        {
+            get
+            {
+                return filterName;
+            }
+            set
+            {
+                filterName = value;
+                PeopleView.Refresh();
+                OnPropertyChanged("FilterName");
+            }
+        }
+        private string filterRelation;
+        public string FilterRelation
+        {
+            get
+            {
+                return filterRelation;
+            }
+            set
+            {
+                filterRelation = value;
+                PeopleView.Refresh();
+                OnPropertyChanged("FilterRelation");
+            }
+        }
+        private DateTime? filterDate;
+        public DateTime? FilterDate
+        {
+            get { return filterDate; }
+            set
+            {
+                filterDate = value;
+                PeopleView.Refresh();
+                OnPropertyChanged("FilterDate");
+            }
+        }
         private int selectedIndex = -1;
         public int SelectedIndex { get
             {
                 return selectedIndex;
             }
-            set 
+            set
             {
+                selectedIndex = value;
                 if (value >= 0)
                 {
-                    IsEditButtonActive = true;
-                    IsDeleteButtonActive = true;
-                    Name = People[value].Name;
-                    OnPropertyChanged("Name");
-                    Relation = People[value].Relation;
-                    OnPropertyChanged("Relation");
-                    BirthDate = People[value].BirthDate;
-                    OnPropertyChanged("BirthDate");
+                    ItemSelectEvent.Invoke(PeopleView.Cast<Person>().ElementAt(value), EventArgs.Empty);
                 }
-                else
-                {
-                    IsEditButtonActive = false;
-                    IsDeleteButtonActive = false;
-                }
-                selectedIndex = value;
                 OnPropertyChanged("SelectedIndex");
             }
         }
-        private bool isAddButtonActive = true;
-        private bool isEditButtonActive = false;
-        private bool isDeleteButtonActive = false;
-        private bool isEditPanelActive = false;
-        private bool isListActive = true;
-        public bool IsAddButtonActive { get { return isAddButtonActive; } 
-            set { 
-                isAddButtonActive = value;
-                OnPropertyChanged("IsAddButtonActive");
-            } 
-        }
-        public bool IsEditButtonActive {
-            get { return isEditButtonActive; }
-            set
-            {
-                isEditButtonActive = value;
-                OnPropertyChanged("IsEditButtonActive");
-            }
-        }
-        public bool IsDeleteButtonActive
-        {
-            get { return isDeleteButtonActive; }
-            set
-            {
-                isDeleteButtonActive = value;
-                OnPropertyChanged("IsDeleteButtonActive");
-            }
-        }
-        public bool IsEditPanelActive
-        {
-            get
-            {
-                return isEditPanelActive;
-            }
-            set
-            {
-                isEditPanelActive = value;
-                OnPropertyChanged("IsEditPanelActive");
-            }
-        }
-        public bool IsListActive
-        {
-            get
-            {
-                return isListActive;
-            }
-            set
-            {
-                isListActive = value;
-                OnPropertyChanged("IsListActive");
-            }
-        }
-        public PeopleVM(ApplicationContext db) 
+        public PeopleVM() 
         {
             db.Database.EnsureCreated();
             db.People.Load();
             People = db.People.Local.ToObservableCollection();
-            this.db = db;
+            PeopleView = CollectionViewSource.GetDefaultView(People);
+            PeopleView.Filter = ApplyFilters;
         }
-        private RelayCommand activateAddCommand;
-        public RelayCommand ActivateAddCommand
+        private bool ApplyFilters(object obj)
         {
-            get
+            if (obj is not Person person)
             {
-                return activateAddCommand ??
-                  (activateAddCommand = new RelayCommand(obj =>
-                  {
-                      IsEditPanelActive = true;
-                      IsListActive = false;
-                      IsAddButtonActive = false;
-                      SelectedIndex = -1;
-                      mode = "Добавить";
-                      Name = "";
-                      Relation = "";
-                      BirthDate = null; //Сделать, чтоб по дефолту ставилась текущая дата в DatePicker
-                      OnPropertyChanged("Name");
-                      OnPropertyChanged("Relation");
-                      OnPropertyChanged("BirthDate");
-                  }));
+                return false;
             }
+            var predicates = new List<Func<Person, bool>>();
+            if (FilterName != null)
+                predicates.Add(x => x.Name.Contains(FilterName));
+            if (FilterRelation != null)
+                predicates.Add(x => x.Relation.Contains(FilterRelation));
+            if (FilterDate.HasValue && People.Any(h => h.BirthDate.Equals(FilterDate)))
+                predicates.Add(x => x.BirthDate.Equals(FilterDate));
+            return predicates.All(p => p(person));
         }
-        private RelayCommand activateEditCommand;
-        public RelayCommand ActivateEditCommand
-        {
-            get
-            {
-                return activateEditCommand ??
-                  (activateEditCommand = new RelayCommand(obj =>
-                  {
-                      IsEditPanelActive = true;
-                      mode = "Изменить";
-                      IsDeleteButtonActive = false;
-                      IsAddButtonActive = false;
-                      IsEditButtonActive = false;
-                      IsListActive = false;
-                  }));
-            }
-        }
-        private RelayCommand saveEditedPersonCommand;
-        public RelayCommand SaveEditedPersonCommand
-        {
-            get
-            {
-                return saveEditedPersonCommand ??
-                  (saveEditedPersonCommand = new RelayCommand(obj =>
-                  {
-                      if (!string.IsNullOrWhiteSpace(Name) && !string.IsNullOrWhiteSpace(Relation)
-                      && BirthDate.HasValue)
-                      {
-                          if (mode.Equals("Добавить"))
-                          {
-                              int Id = People.Max(p => p.Id) + 1;
-                              db.People.Add(new Person(Id, Name, Relation, (DateTime)BirthDate));
-                              db.Holidays.Add(new Holiday(db.Holidays.Max(h => h.Id)+1, $"День рождения: {Name}", (DateTime)BirthDate, db.Categories.Find(1)));
-                              IsEditPanelActive = false;
-                              IsAddButtonActive = true;
-                              IsListActive = true;
-                              db.SaveChanges();
-                          }
-                          else if (mode.Equals("Изменить")) 
-                          {
-                              People[SelectedIndex].Name = Name;
-                              People[SelectedIndex].Relation = Relation;
-                              People[SelectedIndex].BirthDate = BirthDate;
-                              db.SaveChanges();
-                              //TestData.People[SelectedIndex] = person; //Реализвать нормальную индексацию
-                              IsEditPanelActive = false;
-                              IsAddButtonActive = true;
-                              IsEditButtonActive = false;
-                              IsDeleteButtonActive = false;
-                              IsListActive = true;
-                          }
-                      }
-                  }));
-            }
-        }
-        private RelayCommand deletePersonCommand;
-        public RelayCommand DeletePersonCommand
-        {
-            get
-            {
-                return deletePersonCommand ??
-                  (deletePersonCommand = new RelayCommand(obj =>
-                  {
-                      // добавить оповещение пользователя об удалении
-                      foreach (var holidaypresent in db.HolidayPresents)
-                      {
-                          if (holidaypresent.Person == People[SelectedIndex])
-                          {
-                              db.HolidayPresents.Remove(holidaypresent);
-                          }
-                      }
-                      db.People.Remove(People[SelectedIndex]);
-                      db.SaveChanges();
-                  }));
-            }
-        }
-
-        private RelayCommand cancelEditCommand;
-        public RelayCommand CancelEditCommand
-        {
-            get
-            {
-                return cancelEditCommand ??
-                  (cancelEditCommand = new RelayCommand(obj =>
-                  {
-                      IsListActive = true;
-                      SelectedIndex = -1;
-                      IsAddButtonActive = true;
-                      IsEditPanelActive=false;
-                  }));
-            }
-        }
-
         public event PropertyChangedEventHandler PropertyChanged;
         public void OnPropertyChanged([CallerMemberName] string prop = "")
         {

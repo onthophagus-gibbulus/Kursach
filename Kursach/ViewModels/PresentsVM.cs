@@ -8,6 +8,7 @@ using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Text;
 using System.Windows;
+using System.Windows.Data;
 using System.Windows.Media.Imaging;
 using System.Xml.Linq;
 
@@ -15,104 +16,57 @@ namespace Kursach.ViewModels
 {
     public class PresentsVM : BaseVM, INotifyPropertyChanged
     {
-        private ApplicationContext db;
-        private string name;
-        private string description;
-        private double price;
-        public string Name
-        {
-            get
-            {
-                return name;
-            }
-            set
-            {
-                name = value;
-                OnPropertyChanged("Name");
-            }
-        }
-        public string Description
-        {
-            get
-            {
-                return description;
-            }
-            set
-            {
-                description = value;
-                OnPropertyChanged("Description");
-            }
-        }
-        public double Price
-        {
-            get
-            {
-                return price;
-            }
-            set
-            {
-                price = value;
-                OnPropertyChanged("Price");
-            }
-        }
+        private ApplicationContext db = ApplicationContext.db;
+        public static PresentsVM VM { get; } = new PresentsVM();
+        public event EventHandler ItemSelectEvent;
         public ObservableCollection<Present> Presents { get; set; }
-        private string mode;
-        private bool isAddButtonActive = true;
-        private bool isEditButtonActive = false;
-        private bool isDeleteButtonActive = false;
-        private bool isEditPanelActive = false;
-        private bool isListActive = true;
-        public bool IsAddButtonActive
-        {
-            get { return isAddButtonActive; }
-            set
-            {
-                isAddButtonActive = value;
-                OnPropertyChanged("IsAddButtonActive");
-            }
-        }
-        public bool IsEditButtonActive
-        {
-            get { return isEditButtonActive; }
-            set
-            {
-                isEditButtonActive = value;
-                OnPropertyChanged("IsEditButtonActive");
-            }
-        }
-        public bool IsDeleteButtonActive
-        {
-            get { return isDeleteButtonActive; }
-            set
-            {
-                isDeleteButtonActive = value;
-                OnPropertyChanged("IsDeleteButtonActive");
-            }
-        }
-        public bool IsEditPanelActive
+        public ICollectionView PresentsView;
+        private string filterName;
+        public string FilterName
         {
             get
             {
-                return isEditPanelActive;
+                return filterName;
             }
             set
             {
-                isEditPanelActive = value;
-                OnPropertyChanged("IsEditPanelActive");
+                filterName = value;
+                PresentsView.Refresh();
+                OnPropertyChanged("FilterName");
             }
         }
-        public bool IsListActive
+        private double filterMinPrice = 0;
+        public double FilterMinPrice
         {
             get
             {
-                return isListActive;
+                return filterMinPrice;
             }
             set
             {
-                isListActive = value;
-                OnPropertyChanged("IsListActive");
+                filterMinPrice = value;
+                PresentsView.Refresh();
+                OnPropertyChanged("FilterMinPrice");
             }
         }
+        private double filterMaxPrice;
+        public double FilterMaxPrice
+        {
+            get
+            {
+                return filterMaxPrice;
+            }
+            set
+            {
+                filterMaxPrice = value;
+                if (!flag)
+                {
+                    PresentsView.Refresh();
+                }
+                OnPropertyChanged("FilterMaxPrice");
+            }
+        }
+        private bool flag = true;
         private int selectedIndex = -1;
         public int SelectedIndex
         {
@@ -122,141 +76,42 @@ namespace Kursach.ViewModels
             }
             set
             {
+                selectedIndex = value;
                 if (value >= 0)
                 {
-                    IsEditButtonActive = true;
-                    IsDeleteButtonActive = true;
-                    Name = Presents[value].Name;
-                    Description = Presents[value].Description;
-                    Price = Presents[value].Price;
+                    ItemSelectEvent.Invoke(Presents[value], EventArgs.Empty);
                 }
-                else
-                {
-                    IsEditButtonActive = false;
-                    IsDeleteButtonActive = false;
-                }
-                selectedIndex = value;
                 OnPropertyChanged("SelectedIndex");
             }
         }
-        public PresentsVM(ApplicationContext db)
+        public PresentsVM()
         {
             db.Database.EnsureCreated();
             db.Presents.Load();
             Presents = db.Presents.Local.ToObservableCollection();
-            this.db = db;
+            FilterMaxPrice = db.Presents.Max(p => p.Price);
+            PresentsView = CollectionViewSource.GetDefaultView(Presents);
+            flag = false;
+            PresentsView.Filter = ApplyFilters;
         }
-        private RelayCommand activateAddCommand;
-        public RelayCommand ActivateAddCommand
+        private bool ApplyFilters(object obj)
         {
-            get
+            if (obj is not Present present)
             {
-                return activateAddCommand ??
-                  (activateAddCommand = new RelayCommand(obj =>
-                  {
-                      IsEditPanelActive = true;
-                      IsListActive = false;
-                      IsAddButtonActive = false;
-                      SelectedIndex = -1;
-                      mode = "Добавить";
-                      Name = "";
-                      Description = "";
-                      Price = 0;
-                  }));
+                return false;
             }
-        }
-        private RelayCommand activateEditCommand;
-        public RelayCommand ActivateEditCommand
-        {
-            get
-            {
-                return activateEditCommand ??
-                  (activateEditCommand = new RelayCommand(obj =>
-                  {
-                      IsEditPanelActive = true;
-                      mode = "Изменить";
-                      IsDeleteButtonActive = false;
-                      IsAddButtonActive = false;
-                      IsEditButtonActive = false;
-                      IsListActive = false;
-                  }));
-            }
-        }
-        private RelayCommand cancelEditCommand;
-        public RelayCommand CancelEditCommand
-        {
-            get
-            {
-                return cancelEditCommand ??
-                  (cancelEditCommand = new RelayCommand(obj =>
-                  {
-                      IsListActive = true;
-                      SelectedIndex = -1;
-                      IsAddButtonActive = true;
-                      IsEditPanelActive = false;
-                  }));
-            }
-        }
-        private RelayCommand saveEditedPresentCommand;
-        public RelayCommand SaveEditedPresentCommand
-        {
-            get
-            {
-                return saveEditedPresentCommand ??
-                  (saveEditedPresentCommand = new RelayCommand(obj =>
-                  {
-                      if (!string.IsNullOrWhiteSpace(Name) && !string.IsNullOrWhiteSpace(Description) && Price >= 0)
-                      {
-                          if (mode.Equals("Добавить"))
-                          {
-                              int Id = Presents.Max(p => p.Id) + 1;
-                              db.Presents.Add(new Present(Id, Name, Description, Price));
-                              IsEditPanelActive = false;
-                              IsAddButtonActive = true;
-                              IsListActive = true;
-                              db.SaveChanges();
-                          }
-                          else if (mode.Equals("Изменить"))
-                          {
-                              Presents[SelectedIndex].Name = Name;
-                              Presents[SelectedIndex].Price = Price;
-                              Presents[SelectedIndex].Description = Description;
-
-                              db.SaveChanges();
-                              IsEditPanelActive = false;
-                              IsAddButtonActive = true;
-                              IsEditButtonActive = false;
-                              IsDeleteButtonActive = false;
-                              IsListActive = true;
-                          }
-                      }
-                      else
-                      {
-                          MessageBox.Show("Поля заполнены неправильно");
-                      }
-                  }));
-            }
-        }
-        private RelayCommand deletePresentCommand;
-        public RelayCommand DeletePresentCommand
-        {
-            get
-            {
-                return deletePresentCommand ??
-                  (deletePresentCommand = new RelayCommand(obj =>
-                  {
-                      // добавить оповещение пользователя об удалении
-                      foreach(var holidaypresent in db.HolidayPresents)
-                      {
-                          if(holidaypresent.Present == Presents[SelectedIndex])
-                          {
-                              db.HolidayPresents.Remove(holidaypresent);
-                          }
-                      }
-                      db.Presents.Remove(Presents[SelectedIndex]);
-                      db.SaveChanges();
-                  }));
-            }
+            var predicates = new List<Func<Present, bool>>();
+            if (FilterName != null)
+                predicates.Add(x => x.Name.Contains(FilterName));
+            if (FilterMinPrice >= 0 && FilterMinPrice <= FilterMaxPrice)
+                predicates.Add(x => x.Price >= FilterMinPrice);
+            if (FilterMaxPrice >= 0 && FilterMinPrice <= FilterMaxPrice)
+                predicates.Add(x => x.Price >= FilterMinPrice);
+            //if (FilterRelation != null)
+            //    predicates.Add(x => x.Relation.Contains(FilterRelation));
+            //if (FilterDate.HasValue && People.Any(h => h.BirthDate.Equals(FilterDate)))
+            //    predicates.Add(x => x.BirthDate.Equals(FilterDate));
+            return predicates.All(p => p(present));
         }
         public event PropertyChangedEventHandler PropertyChanged;
         public void OnPropertyChanged([CallerMemberName] string prop = "")

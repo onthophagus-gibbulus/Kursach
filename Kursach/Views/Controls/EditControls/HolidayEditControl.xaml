@@ -1,0 +1,32 @@
+﻿<UserControl x:Class="Kursach.Views.Controls.EditControls.HolidayEditControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:Kursach.Views.Controls.EditControls"
+             mc:Ignorable="d" 
+             d:DesignHeight="450" d:DesignWidth="800">
+    <Grid>
+        <StackPanel DockPanel.Dock="Right" Width="250">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition/>
+                    <ColumnDefinition/>
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition/>
+                    <RowDefinition/>
+                    <RowDefinition/>
+                </Grid.RowDefinitions>
+                <TextBox Grid.Row="0" Text="{Binding Name}"/>
+                <DatePicker Grid.Row="1" SelectedDate="{Binding SelectedDate}"/>
+                <ComboBox Grid.Row="2" ItemsSource="{Binding Categories}" SelectedItem="{Binding SelectedCategory}"/>
+                <TextBlock Text="Название праздника" Grid.Column="1" Grid.Row="0"/>
+                <TextBlock Text="Дата проведения" Grid.Column="1" Grid.Row="1"/>
+                <TextBlock Text="Категория" Grid.Column="1" Grid.Row="2"/>
+            </Grid>
+            <Button Content="Сохранить" Command="{Binding SaveEditedHolidayCommand}"/>
+        </StackPanel>
+            
+    </Grid>
+</UserControl>
