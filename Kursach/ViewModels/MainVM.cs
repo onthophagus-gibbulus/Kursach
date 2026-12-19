@@ -363,6 +363,7 @@ namespace Kursach.ViewModels
                     }
                     else if (SelectedVM is PresentsEditVM)
                     {
+                        PresentsVM.VM.FilterMaxPrice = db.Presents.Max(p => p.Price);
                         SelectedVM = PresentsVM.VM;
                         IsViewListButtonEnabled = false;
                     }
