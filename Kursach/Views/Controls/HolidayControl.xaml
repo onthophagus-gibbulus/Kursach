@@ -116,7 +116,7 @@
                            FontWeight="SemiBold"
                            Foreground="#111827"
                            Margin="0,0,0,16"/>
-                <TextBox Style="{StaticResource ModernTextBox}" Text="{Binding FilterName}"/>
+                <TextBox Style="{StaticResource ModernTextBox}" Text="{Binding FilterName, UpdateSourceTrigger=PropertyChanged}"/>
                 <TextBlock Text="Фильтры"
                            FontSize="15"
                            FontWeight="SemiBold"

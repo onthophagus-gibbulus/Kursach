@@ -109,19 +109,19 @@
                            FontWeight="SemiBold"
                            Foreground="#111827"
                            Margin="0,0,0,16"/>
-                <TextBox Style="{StaticResource ModernTextBox}" Text="{Binding FilterName}"/>
+                <TextBox Style="{StaticResource ModernTextBox}" Text="{Binding FilterName, UpdateSourceTrigger=PropertyChanged}"/>
                 <TextBlock Text="Фильтры"
                            FontSize="15"
                            FontWeight="SemiBold"
                            Foreground="#111827"
                            Margin="0,0,0,16"/>
                 <TextBlock Text="Минимальная цена" Style="{StaticResource FilterLabel}"/>
-                <TextBox Style="{StaticResource ModernTextBox}" Text="{Binding FilterMinPrice}"
+                <TextBox Style="{StaticResource ModernTextBox}" Text="{Binding FilterMinPrice, UpdateSourceTrigger=PropertyChanged}"
                             Margin="0,0,0,14"
                             FontSize="13"
                             Padding="6,4"/>
                 <TextBlock Text="Максимальная цена" Style="{StaticResource FilterLabel}"/>
-                <TextBox Style="{StaticResource ModernTextBox}" Text="{Binding FilterMaxPrice}"
+                <TextBox Style="{StaticResource ModernTextBox}" Text="{Binding FilterMaxPrice, UpdateSourceTrigger=PropertyChanged}"
                             Margin="0,0,0,14"
                             FontSize="13"
                             Padding="6,4"/>

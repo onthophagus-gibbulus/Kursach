@@ -74,7 +74,7 @@ namespace Kursach.ViewModels
                 OnPropertyChanged("SelectedIndex");
             }
         }
-        public PeopleVM() 
+        private PeopleVM() 
         {
             db.Database.EnsureCreated();
             db.People.Load();

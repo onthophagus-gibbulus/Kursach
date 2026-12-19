@@ -122,7 +122,7 @@ namespace Kursach.ViewModels
         public ObservableCollection<Holiday> Holidays { get; set; }
         public ObservableCollection<Present> Presents { get; set; }
         public ObservableCollection<Person> People { get; set; }
-        public CalendarVM()
+        private CalendarVM()
         {
             db.Database.EnsureCreated();
             db.HolidayPresents.Load();

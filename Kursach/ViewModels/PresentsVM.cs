@@ -84,7 +84,7 @@ namespace Kursach.ViewModels
                 OnPropertyChanged("SelectedIndex");
             }
         }
-        public PresentsVM()
+        private PresentsVM()
         {
             db.Database.EnsureCreated();
             db.Presents.Load();

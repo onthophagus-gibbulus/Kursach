@@ -37,7 +37,7 @@ namespace Kursach.ViewModels.Edits
         public string Name { get; set; }
         public string Relation { get; set; }
         public DateTime? BirthDate { get; set; }
-        public PeopleEditVM()
+        private PeopleEditVM()
         {
 
         }

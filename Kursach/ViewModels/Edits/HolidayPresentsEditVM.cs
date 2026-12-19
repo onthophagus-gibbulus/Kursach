@@ -41,7 +41,7 @@ namespace Kursach.ViewModels.Edits
         public List<Present> Presents { get; set; }
         public List<Holiday> Holidays { get; set; }
 
-        public HolidayPresentsEditVM()
+        private HolidayPresentsEditVM()
         {
             People = db.People.Local.ToList();
             Presents = db.Presents.Local.ToList();

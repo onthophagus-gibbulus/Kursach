@@ -19,7 +19,6 @@ namespace Kursach.ViewModels
         public static HolidaysVM VM { get; } = new HolidaysVM();
         public event EventHandler ItemSelectEvent;
         private ApplicationContext db = ApplicationContext.db;
-        private string name;
         private DateTime? filterDate;
         private HolidayCategory? filterCategory;
         public DateTime? FilterDate
@@ -78,7 +77,7 @@ namespace Kursach.ViewModels
         public ObservableCollection<Holiday> Holidays { get; set; }
         public ICollectionView HolidaysView { get; set; }
         public List<HolidayCategory> Categories { get; set; }
-        public HolidaysVM() 
+        private HolidaysVM() 
         {
             db.Database.EnsureCreated();
             db.Holidays.Load();

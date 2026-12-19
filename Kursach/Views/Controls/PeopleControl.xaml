@@ -109,14 +109,14 @@
                            FontWeight="SemiBold"
                            Foreground="#111827"
                            Margin="0,0,0,16"/>
-                <TextBox Style="{StaticResource ModernTextBox}" Text="{Binding FilterName}"/>
+                <TextBox Style="{StaticResource ModernTextBox}" Text="{Binding FilterName, UpdateSourceTrigger=PropertyChanged}"/>
                 <TextBlock Text="Фильтры"
                            FontSize="15"
                            FontWeight="SemiBold"
                            Foreground="#111827"
                            Margin="0,0,0,16"/>
                 <TextBlock Text="Отношение" Style="{StaticResource FilterLabel}"/>
-                <TextBox Style="{StaticResource ModernTextBox}" Text="{Binding FilterRelation}"
+                <TextBox Style="{StaticResource ModernTextBox}" Text="{Binding FilterRelation, UpdateSourceTrigger=PropertyChanged}"
                             Margin="0,0,0,14"
                             FontSize="13"
                             Padding="6,4"/>

@@ -35,7 +35,7 @@ namespace Kursach.ViewModels.Edits
         public DateTime? SelectedDate { get; set; }
         public HolidayCategory? SelectedCategory { get; set; }
         public List<HolidayCategory> Categories { get; set; }
-        public HolidaysEditVM()
+        private HolidaysEditVM()
         {
             db.Categories.Load();
             Categories = db.Categories.Local.ToList();
