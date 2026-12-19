@@ -387,7 +387,7 @@ namespace Kursach.ViewModels
                     {
                         if (holiday.Category.Equals(db.Categories.FirstOrDefault(c => c.Name == "Ежегодный")))
                         {
-                            holiday.Date = holiday.Date.AddYears(1);
+                            holiday.Date = holiday.Date.AddYears(DateTime.Today.Year - holiday.Date.Year);
                         }
                         else if (holiday.Category.Equals(db.Categories.FirstOrDefault(c => c.Name == "Одноразовый")))
                         {
