@@ -9,7 +9,7 @@
         xmlns:editvms="clr-namespace:Kursach.ViewModels.Edits"
         xmlns:editctrls="clr-namespace:Kursach.Views.Controls.EditControls"
         mc:Ignorable="d"
-        Title="Праздники и подарки" Height="900" Width="1200">
+        Title="Праздники и подарки" Height="720" Width="1280">
     <Window.Resources>
         <Style x:Key="PrimaryButton" TargetType="Button">
             <Setter Property="Background" Value="#FF4D87C8"/>
