@@ -45,6 +45,48 @@ namespace Kursach.ViewModels
                 }
             }
         }
+        private Holiday? filterHoliday;
+        public Holiday? FilterHoliday
+        {
+            get
+            {
+                return filterHoliday;
+            }
+            set
+            {
+                filterHoliday = value;
+                HolidayPresentsView.Refresh();
+                OnPropertyChanged("FilterHoliday");
+            }
+        }
+        private Present? filterPresent;
+        public Present? FilterPresent
+        {
+            get
+            {
+                return filterPresent;
+            }
+            set
+            {
+                filterPresent = value;
+                HolidayPresentsView.Refresh();
+                OnPropertyChanged("FilterPresent");
+            }
+        }
+        private Person? filterPerson;
+        public Person? FilterPerson
+        {
+            get
+            {
+                return filterPerson;
+            }
+            set
+            {
+                filterPerson = value;
+                HolidayPresentsView.Refresh();
+                OnPropertyChanged("FilterPerson");
+            }
+        }
         private string selectedViewDate = "Праздник не выбран";
         public string SelectedViewDate
         {
@@ -77,23 +119,61 @@ namespace Kursach.ViewModels
         }
         public ICollectionView HolidayPresentsView { get; set; }
         public ObservableCollection<HolidayPresent> HolidayPresents { get; set; }
+        public ObservableCollection<Holiday> Holidays { get; set; }
+        public ObservableCollection<Present> Presents { get; set; }
+        public ObservableCollection<Person> People { get; set; }
         public CalendarVM()
         {
             db.Database.EnsureCreated();
             db.HolidayPresents.Load();
+            db.Holidays.Load();
+            db.Presents.Load();
+            db.People.Load();
             HolidayPresents = db.HolidayPresents.Local.ToObservableCollection();
+            Holidays = db.Holidays.Local.ToObservableCollection();
+            Presents = db.Presents.Local.ToObservableCollection();
+            People = db.People.Local.ToObservableCollection();
             HolidayPresentsView = CollectionViewSource.GetDefaultView(HolidayPresents);
             HolidayPresentsView.Filter = FilterPredicate;
         }
         private bool FilterPredicate(object obj)
         {
-            if (obj is not HolidayPresent present)
+            //if (obj is not HolidayPresent present)
+            //    return false;
+            //if (!SelectedCalendarDate.HasValue)
+            //    return true;
+            //if (SelectedCalendarDate.HasValue && db.Holidays.Any(h=>h.Date == SelectedCalendarDate))
+            //    return present.Holiday.Date.Equals(SelectedCalendarDate);
+            //return true;
+            if (obj is not HolidayPresent holidaypresent)
+            {
                 return false;
-            if (!SelectedCalendarDate.HasValue)
-                return true;
-            if (SelectedCalendarDate.HasValue && db.Holidays.Any(h=>h.Date == SelectedCalendarDate))
-                return present.Holiday.Date.Equals(SelectedCalendarDate);
-            return true;
+            }
+            var predicates = new List<Func<HolidayPresent, bool>>();
+            if (FilterHoliday != null)
+                predicates.Add(x => x.Holiday == FilterHoliday);
+            if (FilterPresent != null)
+                predicates.Add(x => x.Present == FilterPresent);
+            if (FilterPerson != null)
+                predicates.Add(x => x.Person == FilterPerson);
+            if (SelectedCalendarDate.HasValue && db.Holidays.Any(h => h.Date.Equals(SelectedCalendarDate)))
+                predicates.Add(x => x.Holiday.Date.Equals(SelectedCalendarDate));
+            return predicates.All(p => p(holidaypresent));
+        }
+        private RelayCommand removeFilters;
+        public RelayCommand RemoveFilters
+        {
+            get
+            {
+                return removeFilters ??
+                  (removeFilters = new RelayCommand(obj =>
+                  {
+                      FilterHoliday = null;
+                      FilterPerson = null;
+                      FilterPresent = null;
+                      SelectedCalendarDate = null;
+                  }));
+            }
         }
         public event PropertyChangedEventHandler PropertyChanged;
         public void OnPropertyChanged([CallerMemberName] string prop = "")

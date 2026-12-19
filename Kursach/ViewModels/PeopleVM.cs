@@ -97,6 +97,20 @@ namespace Kursach.ViewModels
                 predicates.Add(x => x.BirthDate.Equals(FilterDate));
             return predicates.All(p => p(person));
         }
+        private RelayCommand removeFilters;
+        public RelayCommand RemoveFilters
+        {
+            get
+            {
+                return removeFilters ??
+                  (removeFilters = new RelayCommand(obj =>
+                  {
+                      FilterName = string.Empty;
+                      FilterRelation = string.Empty;
+                      FilterDate = null;
+                  }));
+            }
+        }
         public event PropertyChangedEventHandler PropertyChanged;
         public void OnPropertyChanged([CallerMemberName] string prop = "")
         {

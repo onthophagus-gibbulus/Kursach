@@ -7,6 +7,41 @@
              mc:Ignorable="d" 
              d:DesignHeight="450" d:DesignWidth="800" Background="White">
     <UserControl.Resources>
+        <Style x:Key="PrimaryButton" TargetType="Button">
+            <Setter Property="Background" Value="#FF4D87C8"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Padding" Value="20,5"/>
+            <Setter Property="Width" Value="110"/>
+            <Setter Property="Margin" Value="2"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd"
+                        Background="{TemplateBinding Background}"
+                        CornerRadius="8"
+                        Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                      VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#3730A3"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#312E81"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Bd" Property="Background" Value="#C7D2FE"/>
+                                <Setter Property="Foreground" Value="White"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
         <Style x:Key="FilterLabel" TargetType="TextBlock">
             <Setter Property="FontSize" Value="12"/>
             <Setter Property="Foreground" Value="#6B7280"/>
@@ -79,11 +114,12 @@
                     FontSize="13"
                     Padding="6,4"/>
                 <TextBlock Text="Человек" Style="{StaticResource FilterLabel}"/>
-                <ComboBox Style="{StaticResource ModernCombo}"/>
+                <ComboBox Style="{StaticResource ModernCombo}" ItemsSource="{Binding People}" SelectedItem="{Binding FilterPerson}"/>
                 <TextBlock Text="Праздник" Style="{StaticResource FilterLabel}"/>
-                <ComboBox Style="{StaticResource ModernCombo}"/>
+                <ComboBox Style="{StaticResource ModernCombo}" ItemsSource="{Binding Holidays}" SelectedItem="{Binding FilterHoliday}"/>
                 <TextBlock Text="Подарок" Style="{StaticResource FilterLabel}"/>
-                <ComboBox Style="{StaticResource ModernCombo}"/>
+                <ComboBox Style="{StaticResource ModernCombo}" ItemsSource="{Binding Presents}" SelectedItem="{Binding FilterPresent}"/>
+                <Button Style="{StaticResource PrimaryButton}" Content="Сбросить фильтры" Width="175" Command="{Binding RemoveFilters}"/>
             </StackPanel>
         </Border>
         <Border Grid.Column="2"
@@ -115,18 +151,28 @@
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
 
-                                    <TextBlock Grid.Column="1"
-                                       Text="{Binding Person.Name}"
+                                    <TextBlock Grid.Column="0"
+                                       Text="{Binding Present.Name}"
                                        FontSize="14"
                                        FontWeight="Medium"
                                        Foreground="#111827"
                                        VerticalAlignment="Center"
                                        TextTrimming="CharacterEllipsis"/>
 
-                                    <StackPanel Grid.Column="2"
+                                    <StackPanel Grid.Column="1"
                                         Orientation="Horizontal"
                                         VerticalAlignment="Center"
                                         Margin="12,0,0,0">
+                                        <TextBlock Text="Кому: "
+                                           Foreground="#6B7280"
+                                           FontSize="12"
+                                           VerticalAlignment="Center"
+                                           Margin="0,0,5,0"/>
+                                        <TextBlock Text="{Binding Person.Name}"
+                                           Foreground="#6B7280"
+                                           FontSize="12"
+                                           VerticalAlignment="Center"
+                                           Margin="0,0,10,0"/>
                                         <TextBlock Text="{Binding Holiday.Date}"
                                            Foreground="#6B7280"
                                            FontSize="12"
@@ -137,7 +183,14 @@
                                            FontSize="12"
                                            VerticalAlignment="Center"
                                            Margin="0,0,10,0"/>
-                                        <TextBlock Text="{Binding Present.Name}"
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Column="2"
+                                        Orientation="Horizontal"
+                                        VerticalAlignment="Center"
+                                        Margin="12,0,0,0">
+
+                                        <TextBlock Text="Цена: "
                                            Foreground="#6B7280"
                                            FontSize="12"
                                            VerticalAlignment="Center"

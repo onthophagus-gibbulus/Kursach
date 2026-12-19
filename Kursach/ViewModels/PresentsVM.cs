@@ -105,13 +105,23 @@ namespace Kursach.ViewModels
                 predicates.Add(x => x.Name.Contains(FilterName));
             if (FilterMinPrice >= 0 && FilterMinPrice <= FilterMaxPrice)
                 predicates.Add(x => x.Price >= FilterMinPrice);
-            if (FilterMaxPrice >= 0 && FilterMinPrice <= FilterMaxPrice)
-                predicates.Add(x => x.Price >= FilterMinPrice);
-            //if (FilterRelation != null)
-            //    predicates.Add(x => x.Relation.Contains(FilterRelation));
-            //if (FilterDate.HasValue && People.Any(h => h.BirthDate.Equals(FilterDate)))
-            //    predicates.Add(x => x.BirthDate.Equals(FilterDate));
+            if (FilterMaxPrice >= 0 && FilterMaxPrice >= FilterMinPrice)
+                predicates.Add(x => x.Price <= FilterMaxPrice);
             return predicates.All(p => p(present));
+        }
+        private RelayCommand removeFilters;
+        public RelayCommand RemoveFilters
+        {
+            get
+            {
+                return removeFilters ??
+                  (removeFilters = new RelayCommand(obj =>
+                  {
+                      FilterName = string.Empty;
+                      FilterMinPrice = 0;
+                      FilterMaxPrice = db.Presents.Max(p => p.Price);
+                  }));
+            }
         }
         public event PropertyChangedEventHandler PropertyChanged;
         public void OnPropertyChanged([CallerMemberName] string prop = "")

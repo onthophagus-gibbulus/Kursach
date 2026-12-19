@@ -45,6 +45,20 @@ namespace Kursach.ViewModels
                 OnPropertyChanged("FilterCategory");
             }
         }
+        private string filterName;
+        public string FilterName
+        {
+            get
+            {
+                return filterName;
+            }
+            set
+            {
+                filterName = value;
+                HolidaysView.Refresh();
+                OnPropertyChanged("FilterName");
+            }
+        }
         private int selectedListIndex = -1;
         public int SelectedListIndex { 
             get 
@@ -81,11 +95,27 @@ namespace Kursach.ViewModels
                 return false;
             }
             var predicates = new List<Func<Holiday, bool>>();
+            if (FilterName != null)
+                predicates.Add(x => x.Name.Contains(FilterName));
             if (FilterCategory != null)
                 predicates.Add(x => x.Category == FilterCategory);
             if (FilterDate.HasValue && Holidays.Any(h => h.Date.Equals(FilterDate)))
                 predicates.Add(x => x.Date.Equals(FilterDate));
             return predicates.All(p => p(holiday));
+        }
+        private RelayCommand removeFilters;
+        public RelayCommand RemoveFilters
+        {
+            get
+            {
+                return removeFilters ??
+                  (removeFilters = new RelayCommand(obj =>
+                  {
+                      FilterName = string.Empty;
+                      FilterCategory = null;
+                      FilterDate = null;
+                  }));
+            }
         }
         public event PropertyChangedEventHandler PropertyChanged;
         public void OnPropertyChanged([CallerMemberName] string prop = "")

@@ -237,6 +237,9 @@ namespace Kursach.ViewModels
                               IsViewListButtonEnabled = false;
                           }
                       }
+                      TempObject = null;
+                      IsUpdateButtonEnabled = false;
+                      IsDeleteButtonEnabled = false;
                   }));
             }
         }
@@ -315,6 +318,10 @@ namespace Kursach.ViewModels
                               if (holidaypresent.Present == present)
                                   db.HolidayPresents.Remove(holidaypresent);
                           db.Presents.Remove(present);
+                      }
+                      else if (TempObject is HolidayPresent holidayPresent)
+                      {
+                          db.HolidayPresents.Remove(holidayPresent);
                       }
                       TempObject = null;
                       IsUpdateButtonEnabled = false;
