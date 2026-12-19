@@ -6,26 +6,85 @@
              xmlns:local="clr-namespace:Kursach.Views.Controls.EditControls"
              mc:Ignorable="d" 
              d:DesignHeight="450" d:DesignWidth="800">
-    <Grid>
+    <UserControl.Resources>
+        <Style x:Key="FieldLabel" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Foreground" Value="#6B7280"/>
+            <Setter Property="Margin" Value="0,0,0,6"/>
+        </Style>
+
+        <Style x:Key="ModernTextBox" TargetType="TextBox">
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Padding" Value="10,8"/>
+            <Setter Property="BorderBrush" Value="#D1D5DB"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+        <Style x:Key="PrimaryButton" TargetType="Button">
+            <Setter Property="Background" Value="#4338CA"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Padding" Value="20,10"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd"
+                        Background="{TemplateBinding Background}"
+                        CornerRadius="8"
+                        Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                      VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#3730A3"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#312E81"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Bd" Property="Background" Value="#C7D2FE"/>
+                                <Setter Property="Foreground" Value="White"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+    <Border Background="White"
+            CornerRadius="10"
+            BorderBrush="#E5E7EB"
+            BorderThickness="1"
+            Padding="24"
+            Margin="16"
+            MaxWidth="520"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Center">
         <StackPanel DockPanel.Dock="Right" Width="250">
-            <Grid>
-                <Grid.RowDefinitions>
-                    <RowDefinition/>
-                    <RowDefinition/>
-                    <RowDefinition/>
-                </Grid.RowDefinitions>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition/>
-                    <ColumnDefinition/>
-                </Grid.ColumnDefinitions>
-                <TextBox Text="{Binding Name}" Grid.Row="0"/>
-                <TextBox Text="{Binding Relation}" Grid.Row="1"/>
-                <DatePicker Grid.Row="2" SelectedDateFormat="Short" SelectedDate="{Binding BirthDate}"/>
-                <TextBlock Text="ФИО" Grid.Row="0" Grid.Column="1"/>
-                <TextBlock Text="Отношение" Grid.Row="1" Grid.Column="1"/>
-                <TextBlock Text="Дата рождения" Grid.Row="2" Grid.Column="1"/>
-            </Grid>
-            <Button Content="Сохранить" Command="{Binding SaveEditedPersonCommand}"/>
+            <TextBlock Text="Человек"
+                       FontSize="18"
+                       FontWeight="SemiBold"
+                       Foreground="#111827"
+                       Margin="0,0,0,20"/>
+            <TextBlock Text="ФИО" Style="{StaticResource FieldLabel}"/>
+            <TextBox Text="{Binding Name}"
+                     Style="{StaticResource ModernTextBox}"
+                     Margin="0,0,0,16"/>
+            <TextBlock Text="Отношение к человеку" Style="{StaticResource FieldLabel}"/>
+            <TextBox Text="{Binding Relation}"
+                     Style="{StaticResource ModernTextBox}"
+                     Margin="0,0,0,16"/>
+            <TextBlock Text="Дата рождения" Style="{StaticResource FieldLabel}"/>
+            <DatePicker SelectedDate="{Binding BirthDate}"
+                        FontSize="13"
+                        Padding="6,4"
+                        Margin="0,0,0,16"/>
+            <Button Content="Сохранить" Style="{StaticResource PrimaryButton}" Command="{Binding SaveEditedPersonCommand}"/>
         </StackPanel>
-    </Grid>
+    </Border>
 </UserControl>

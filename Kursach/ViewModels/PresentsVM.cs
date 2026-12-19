@@ -20,7 +20,7 @@ namespace Kursach.ViewModels
         public static PresentsVM VM { get; } = new PresentsVM();
         public event EventHandler ItemSelectEvent;
         public ObservableCollection<Present> Presents { get; set; }
-        public ICollectionView PresentsView;
+        public ICollectionView PresentsView { get; set; }
         private string filterName;
         public string FilterName
         {
@@ -79,7 +79,7 @@ namespace Kursach.ViewModels
                 selectedIndex = value;
                 if (value >= 0)
                 {
-                    ItemSelectEvent.Invoke(Presents[value], EventArgs.Empty);
+                    ItemSelectEvent.Invoke(PresentsView.Cast<Present>().ElementAt(value), EventArgs.Empty);
                 }
                 OnPropertyChanged("SelectedIndex");
             }
@@ -89,8 +89,8 @@ namespace Kursach.ViewModels
             db.Database.EnsureCreated();
             db.Presents.Load();
             Presents = db.Presents.Local.ToObservableCollection();
-            FilterMaxPrice = db.Presents.Max(p => p.Price);
             PresentsView = CollectionViewSource.GetDefaultView(Presents);
+            FilterMaxPrice = db.Presents.Max(p => p.Price);
             flag = false;
             PresentsView.Filter = ApplyFilters;
         }

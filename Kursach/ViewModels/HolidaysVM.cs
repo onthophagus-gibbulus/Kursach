@@ -20,42 +20,6 @@ namespace Kursach.ViewModels
         public event EventHandler ItemSelectEvent;
         private ApplicationContext db = ApplicationContext.db;
         private string name;
-        private DateTime? selectedDate;
-        private HolidayCategory? selectedCategory;
-        private string mode;
-        public string Name
-        {
-            get
-            {
-                return name;
-            }
-            set
-            {
-                name = value;
-                OnPropertyChanged("Name");
-            }
-        }
-        public DateTime? SelectedDate
-        {
-            get { return selectedDate; }
-            set
-            {
-                selectedDate = value;
-                OnPropertyChanged("SelectedDate");
-            }
-        }
-        public HolidayCategory? SelectedCategory
-        {
-            get
-            {
-                return selectedCategory;
-            }
-            set
-            {
-                selectedCategory = value;
-                OnPropertyChanged("SelectedCategory");
-            }
-        }
         private DateTime? filterDate;
         private HolidayCategory? filterCategory;
         public DateTime? FilterDate

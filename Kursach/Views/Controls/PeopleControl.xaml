@@ -6,25 +6,149 @@
              xmlns:local="clr-namespace:Kursach"
              mc:Ignorable="d" 
              d:DesignHeight="450" d:DesignWidth="800" Background="White">
-    <DockPanel>
-        <StackPanel DockPanel.Dock="Left">
-            <TextBox Text="{Binding FilterName}"/>
-            <TextBox Text="{Binding FilterRelation}"/>
-            <DatePicker SelectedDate="{Binding FilterDate}"/>
-        </StackPanel>
-        <ListBox ItemsSource="{Binding People}" SelectedIndex="{Binding SelectedIndex}">
-            <ListBox.ItemTemplate>
-                <DataTemplate>
-                    <DockPanel>
-                        <TextBlock Text="{Binding Id}" DockPanel.Dock="Left"/>
-                        <TextBlock>
-                            <Run Text="{Binding Name}"/>
-                            <Run Text="{Binding Relation}"/>
-                            <Run Text="{Binding BirthDate}"/>
-                        </TextBlock>
-                    </DockPanel>
-                </DataTemplate>
-            </ListBox.ItemTemplate>
-        </ListBox>
-    </DockPanel>
+    <UserControl.Resources>
+        <Style x:Key="FilterLabel" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Foreground" Value="#6B7280"/>
+            <Setter Property="Margin" Value="0,0,0,4"/>
+        </Style>
+        <Style x:Key="ModernTextBox" TargetType="TextBox">
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Padding" Value="10,8"/>
+            <Setter Property="BorderBrush" Value="#D1D5DB"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+        <Style TargetType="ListBoxItem">
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Margin" Value="0,3"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="Bd"
+                                Background="White"
+                                BorderBrush="#E5E7EB"
+                                BorderThickness="1"
+                                CornerRadius="8"
+                                Padding="12,10">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#F9FAFB"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#EEF2FF"/>
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#A5B4FC"/>
+                            </Trigger>
+                            <MultiTrigger>
+                                <MultiTrigger.Conditions>
+                                    <Condition Property="IsSelected" Value="True"/>
+                                    <Condition Property="IsMouseOver" Value="True"/>
+                                </MultiTrigger.Conditions>
+                                <Setter TargetName="Bd" Property="Background" Value="#E0E7FF"/>
+                            </MultiTrigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+    <Grid  Margin="16">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="260"/>
+            <ColumnDefinition Width="16"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+        <Border Grid.Column="0"
+        Background="White"
+        CornerRadius="10"
+        BorderBrush="#E5E7EB"
+        BorderThickness="1"
+        Padding="16">
+            <StackPanel>
+                <TextBlock Text="Поиск"
+                           FontSize="15"
+                           FontWeight="SemiBold"
+                           Foreground="#111827"
+                           Margin="0,0,0,16"/>
+                <TextBox Style="{StaticResource ModernTextBox}" Text="{Binding FilterName}"/>
+                <TextBlock Text="Фильтры"
+                           FontSize="15"
+                           FontWeight="SemiBold"
+                           Foreground="#111827"
+                           Margin="0,0,0,16"/>
+                <TextBlock Text="Отношение" Style="{StaticResource FilterLabel}"/>
+                <TextBox Style="{StaticResource ModernTextBox}" Text="{Binding FilterRelation}"
+                            Margin="0,0,0,14"
+                            FontSize="13"
+                            Padding="6,4"/>
+                <TextBlock Text="Дата Рождения" Style="{StaticResource FilterLabel}"/>
+                <DatePicker SelectedDate="{Binding FilterDate}"
+                            Margin="0,0,0,14"
+                            FontSize="13"
+                            Padding="6,4"/>
+            </StackPanel>
+        </Border>
+        <Border Grid.Column="2"
+        Background="White"
+        CornerRadius="10"
+        BorderBrush="#E5E7EB"
+        BorderThickness="1"
+        Padding="16">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Top"
+                   Text="Люди"
+                   FontSize="18"
+                   FontWeight="SemiBold"
+                   Foreground="#111827"
+                   Margin="0,0,0,12"/>
+
+                <Grid>
+                    <ListBox ItemsSource="{Binding PeopleView}"
+                     SelectedIndex="{Binding SelectedIndex}"
+                     BorderThickness="0"
+                     Background="Transparent"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0"
+                                       Text="{Binding Name}"
+                                       FontSize="14"
+                                       FontWeight="Medium"
+                                       Foreground="#111827"
+                                       VerticalAlignment="Center"
+                                       TextTrimming="CharacterEllipsis"/>
+
+                                    <StackPanel Grid.Column="2"
+                                        Orientation="Horizontal"
+                                        VerticalAlignment="Center"
+                                        Margin="12,0,0,0">
+                                        <TextBlock Text="{Binding Relation}"
+                                           Foreground="#6B7280"
+                                           FontSize="12"
+                                           VerticalAlignment="Center"
+                                           Margin="0,0,10,0"/>
+                                        <TextBlock Text="{Binding BirthDate}"
+                                           Foreground="#6B7280"
+                                           FontSize="12"
+                                           VerticalAlignment="Center"
+                                           Margin="0,0,10,0"/>
+                                    </StackPanel>
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Grid>
+            </DockPanel>
+        </Border>
+    </Grid>
 </UserControl>

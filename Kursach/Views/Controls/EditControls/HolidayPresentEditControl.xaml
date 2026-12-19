@@ -6,44 +6,94 @@
              xmlns:local="clr-namespace:Kursach.Views.Controls.EditControls"
              mc:Ignorable="d" 
              d:DesignHeight="450" d:DesignWidth="800">
-    <Grid>
-        <StackPanel Width="350">
-            <Grid>
-                <Grid.RowDefinitions>
-                    <RowDefinition/>
-                    <RowDefinition/>
-                    <RowDefinition/>
-                </Grid.RowDefinitions>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition/>
-                    <ColumnDefinition/>
-                </Grid.ColumnDefinitions>
-                <ComboBox Grid.Row="0" Grid.Column="1" ItemsSource="{Binding Holidays}" SelectedItem="{Binding SelectedHoliday}">
+    <UserControl.Resources>
+        <Style x:Key="FieldLabel" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Foreground" Value="#6B7280"/>
+            <Setter Property="Margin" Value="0,0,0,6"/>
+        </Style>
+        <Style x:Key="ModernCombo" TargetType="ComboBox">
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Padding" Value="10,6"/>
+            <Setter Property="BorderBrush" Value="#D1D5DB"/>
+            <Setter Property="Background" Value="White"/>
+        </Style>
+        <Style x:Key="PrimaryButton" TargetType="Button">
+            <Setter Property="Background" Value="#4338CA"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Padding" Value="20,10"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd"
+                         Background="{TemplateBinding Background}"
+                         CornerRadius="8"
+                         Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                       VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#3730A3"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#312E81"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Bd" Property="Background" Value="#C7D2FE"/>
+                                <Setter Property="Foreground" Value="White"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+    <Border Background="White"
+            CornerRadius="10"
+            BorderBrush="#E5E7EB"
+            BorderThickness="1"
+            Padding="24"
+            Margin="16"
+            MaxWidth="520"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Center">
+        <StackPanel Width="250">
+            <TextBlock Text="Подарок на праздник"
+           FontSize="18"
+           FontWeight="SemiBold"
+           Foreground="#111827"
+           Margin="0,0,0,20"/>
+
+            <TextBlock Text="Праздник" Style="{StaticResource FieldLabel}"/>
+            <ComboBox Style="{StaticResource ModernCombo}" ItemsSource="{Binding Holidays}" SelectedItem="{Binding SelectedHoliday}" Margin="0,0,0,16">
                     <ComboBox.ItemTemplate>
                         <DataTemplate>
                             <TextBlock Text="{Binding Name}"/>
                         </DataTemplate>
                     </ComboBox.ItemTemplate>
-                </ComboBox>
-                <ComboBox Grid.Row="1" Grid.Column="1" ItemsSource="{Binding People}" SelectedItem="{Binding SelectedPerson}">
-                    <ComboBox.ItemTemplate>
-                        <DataTemplate>
-                            <TextBlock Text="{Binding Name}"/>
-                        </DataTemplate>
-                    </ComboBox.ItemTemplate>
-                </ComboBox>
-                <ComboBox Grid.Row="2" Grid.Column="1" ItemsSource="{Binding Presents}" SelectedItem="{Binding SelectedPresent}">
-                    <ComboBox.ItemTemplate>
-                        <DataTemplate>
-                            <TextBlock Text="{Binding Name}"/>
-                        </DataTemplate>
-                    </ComboBox.ItemTemplate>
-                </ComboBox>
-                <TextBlock Text="Праздник:" Grid.Row="0" TextAlignment="Right"/>
-                <TextBlock Text="Кому:" Grid.Row="1" TextAlignment="Right"/>
-                <TextBlock Text="Подарок:" Grid.Row="2" TextAlignment="Right"/>
-            </Grid>
-            <Button Content="Сохранить" Width="150" Command="{Binding SaveEditedHolidayPresentCommand}"/>
+            </ComboBox>
+            <TextBlock Text="Подарок" Style="{StaticResource FieldLabel}"/>
+            <ComboBox ItemsSource="{Binding Presents}" Style="{StaticResource ModernCombo}" SelectedItem="{Binding SelectedPresent}" Margin="0,0,0,16">
+                <ComboBox.ItemTemplate>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding Name}"/>
+                    </DataTemplate>
+                </ComboBox.ItemTemplate>
+            </ComboBox>
+            <TextBlock Text="Кому" Style="{StaticResource FieldLabel}"/>
+            <ComboBox Style="{StaticResource ModernCombo}" ItemsSource="{Binding People}" SelectedItem="{Binding SelectedPerson}" Margin="0,0,0,16">
+                <ComboBox.ItemTemplate>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding Name}"/>
+                    </DataTemplate>
+                </ComboBox.ItemTemplate>
+            </ComboBox>
+            <Button Content="Сохранить" Style="{StaticResource PrimaryButton}" Command="{Binding SaveEditedHolidayPresentCommand}"/>
         </StackPanel>
-    </Grid>
+    </Border>
 </UserControl>

@@ -6,27 +6,156 @@
              xmlns:local="clr-namespace:Kursach"
              mc:Ignorable="d" 
              d:DesignHeight="450" d:DesignWidth="800" Background="White">
-    <DockPanel>
-        <StackPanel DockPanel.Dock="Left" Width="100">
-            <TextBox Text="{Binding FilterName}"/>
-            <StackPanel Orientation="Horizontal">
-                <TextBox Text="{Binding FilterMinPrice}"/>
-                <TextBox Text="{Binding FilterMaxPrice}"/>
+    <UserControl.Resources>
+        <Style x:Key="FilterLabel" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Foreground" Value="#6B7280"/>
+            <Setter Property="Margin" Value="0,0,0,4"/>
+        </Style>
+        <Style x:Key="ModernTextBox" TargetType="TextBox">
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Padding" Value="10,8"/>
+            <Setter Property="BorderBrush" Value="#D1D5DB"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+        <Style TargetType="ListBoxItem">
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Margin" Value="0,3"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="Bd"
+                                Background="White"
+                                BorderBrush="#E5E7EB"
+                                BorderThickness="1"
+                                CornerRadius="8"
+                                Padding="12,10">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#F9FAFB"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#EEF2FF"/>
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#A5B4FC"/>
+                            </Trigger>
+                            <MultiTrigger>
+                                <MultiTrigger.Conditions>
+                                    <Condition Property="IsSelected" Value="True"/>
+                                    <Condition Property="IsMouseOver" Value="True"/>
+                                </MultiTrigger.Conditions>
+                                <Setter TargetName="Bd" Property="Background" Value="#E0E7FF"/>
+                            </MultiTrigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+    <Grid Margin="16">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="260"/>
+            <ColumnDefinition Width="16"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+        <Border Grid.Column="0"
+                Background="White"
+                CornerRadius="10"
+                BorderBrush="#E5E7EB"
+                BorderThickness="1"
+                Padding="16">
+            <StackPanel>
+                <TextBlock Text="Поиск"
+                           FontSize="15"
+                           FontWeight="SemiBold"
+                           Foreground="#111827"
+                           Margin="0,0,0,16"/>
+                <TextBox Style="{StaticResource ModernTextBox}" Text="{Binding FilterName}"/>
+                <TextBlock Text="Фильтры"
+                           FontSize="15"
+                           FontWeight="SemiBold"
+                           Foreground="#111827"
+                           Margin="0,0,0,16"/>
+                <TextBlock Text="Минимальная цена" Style="{StaticResource FilterLabel}"/>
+                <TextBox Style="{StaticResource ModernTextBox}" Text="{Binding FilterMinPrice}"
+                            Margin="0,0,0,14"
+                            FontSize="13"
+                            Padding="6,4"/>
+                <TextBlock Text="Максимальная цена" Style="{StaticResource FilterLabel}"/>
+                <TextBox Style="{StaticResource ModernTextBox}" Text="{Binding FilterMaxPrice}"
+                            Margin="0,0,0,14"
+                            FontSize="13"
+                            Padding="6,4"/>
             </StackPanel>
-        </StackPanel>
-        <ListBox ItemsSource="{Binding Presents}" SelectedIndex="{Binding SelectedIndex}">
-            <ListBox.ItemTemplate>
-                <DataTemplate>
-                    <DockPanel>
-                        <TextBlock Text="{Binding Id}" DockPanel.Dock="Left"/>
-                        <TextBlock>
-                            <Run Text="{Binding Name}"/>
-                            <Run Text="{Binding Description}"/>
-                            <Run Text="{Binding Price}"/>
-                        </TextBlock>
-                    </DockPanel>
-                </DataTemplate>
-            </ListBox.ItemTemplate>
-        </ListBox>
-    </DockPanel>
+        </Border>
+        <Border Grid.Column="2"
+                Background="White"
+                CornerRadius="10"
+                BorderBrush="#E5E7EB"
+                BorderThickness="1"
+                Padding="16">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Top"
+                           Text="Подарки"
+                           FontSize="18"
+                           FontWeight="SemiBold"
+                           Foreground="#111827"
+                           Margin="0,0,0,12"/>
+
+                <Grid>
+                    <ListBox ItemsSource="{Binding PresentsView}"
+                             SelectedIndex="{Binding SelectedIndex}"
+                             BorderThickness="0"
+                             Background="Transparent"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0"
+                                               Text="{Binding Name}"
+                                               FontSize="14"
+                                               FontWeight="Medium"
+                                               Foreground="#111827"
+                                               VerticalAlignment="Center"
+                                               TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock Grid.Column="1"
+                                               Text="{Binding Description}"
+                                               FontSize="14"
+                                               FontWeight="Medium"
+                                               Foreground="#111827"
+                                               VerticalAlignment="Center"
+                                               TextTrimming="CharacterEllipsis"/>
+
+                                    <StackPanel Grid.Column="2"
+                                                Orientation="Horizontal"
+                                                VerticalAlignment="Center"
+                                                Margin="12,0,0,0">
+                                        <TextBlock Text="Цена: "
+                                                   Foreground="#6B7280"
+                                                   FontSize="12"
+                                                   VerticalAlignment="Center"
+                                                   Margin="0,0,10,0"/>
+                                        <TextBlock Text="{Binding Price}"
+                                                   Foreground="#6B7280"
+                                                   FontSize="12"
+                                                   VerticalAlignment="Center"
+                                                   Margin="0,0,10,0"/>
+                                    </StackPanel>
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Grid>
+            </DockPanel>
+        </Border>
+    </Grid>
 </UserControl>

@@ -9,19 +9,68 @@
         xmlns:editvms="clr-namespace:Kursach.ViewModels.Edits"
         xmlns:editctrls="clr-namespace:Kursach.Views.Controls.EditControls"
         mc:Ignorable="d"
-        Title="Праздники и подарки" Height="450" Width="800">
+        Title="Праздники и подарки" Height="900" Width="1200">
+    <Window.Resources>
+        <Style x:Key="PrimaryButton" TargetType="Button">
+            <Setter Property="Background" Value="#FF4D87C8"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Padding" Value="20,5"/>
+            <Setter Property="Width" Value="110"/>
+            <Setter Property="Margin" Value="2"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd"
+                        Background="{TemplateBinding Background}"
+                        CornerRadius="8"
+                        Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                      VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#3730A3"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#312E81"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Bd" Property="Background" Value="#C7D2FE"/>
+                                <Setter Property="Foreground" Value="White"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
     <DockPanel>
         <WrapPanel DockPanel.Dock="Top">
-            <Button Content="Календарь" Width="75" Command="{Binding SelectCalendarCommand}"/>
-            <Button Content="Люди" Width="75" Command="{Binding SelectPeopleCommand}"/>
-            <Button Content="Праздники" Width="75" Command="{Binding SelectHolidayCommand}"/>
-            <Button Content="Подарки" Width="75" Command="{Binding SelectPresentsCommand}"/>
+            <Button Width="200" Content="Подарки на праздники" Style="{StaticResource PrimaryButton}" Command="{Binding SelectCalendarCommand}"/>
+            <Button Content="Люди" Style="{StaticResource PrimaryButton}" Command="{Binding SelectPeopleCommand}"/>
+            <Button Content="Праздники" Style="{StaticResource PrimaryButton}" Command="{Binding SelectHolidayCommand}"/>
+            <Button Content="Подарки" Style="{StaticResource PrimaryButton}" Command="{Binding SelectPresentsCommand}"/>
         </WrapPanel>
         <WrapPanel DockPanel.Dock="Bottom">
-            <Button Content="Добавить" Command="{Binding AddObjectCommand}" IsEnabled="{Binding IsCreateButtonEnabled}"/>
-            <Button Content="Изменить" Command="{Binding EditObjectCommand}" IsEnabled="{Binding IsUpdateButtonEnabled}"/>
-            <Button Content="Удалить" Command="{Binding DeleteObjectCommand}" IsEnabled="{Binding IsDeleteButtonEnabled}"/>
-            <Button Content="Просмотр" Command="{Binding ViewListCommand}" IsEnabled="{Binding IsViewListButtonEnabled}"/>
+            <Button Content="Добавить" 
+                    Style="{StaticResource PrimaryButton}"
+                    Command="{Binding AddObjectCommand}" 
+                    IsEnabled="{Binding IsCreateButtonEnabled}"/>
+            <Button Content="Изменить" 
+                    Style="{StaticResource PrimaryButton}"
+                    Command="{Binding EditObjectCommand}" 
+                    IsEnabled="{Binding IsUpdateButtonEnabled}"/>
+            <Button Content="Удалить" 
+                    Style="{StaticResource PrimaryButton}"
+                    Command="{Binding DeleteObjectCommand}" 
+                    IsEnabled="{Binding IsDeleteButtonEnabled}"/>
+            <Button Content="Просмотр" 
+                    Style="{StaticResource PrimaryButton}"
+                    Command="{Binding ViewListCommand}" 
+                    IsEnabled="{Binding IsViewListButtonEnabled}"/>
         </WrapPanel>
         <ContentControl Content="{Binding SelectedVM}">
             <ContentControl.Resources>
